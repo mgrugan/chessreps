@@ -28,6 +28,8 @@ $('#course-title').textContent = course.title;
 
 let OUR = course.color === 'white' ? 'w' : 'b';   // changes per line in position-start courses
 const lineColor = i => lines[i]?.color || course.color;
+// personal courses are puzzles: never reveal the move before the student tries
+const QUIZ = course.section === 'personal';
 // which side moves at ply index i of a line (lines can start from a position with Black to move)
 const startTurn = moves => (moves.startFen ? moves.startFen.split(' ')[1] : 'w');
 const sideAt = (moves, i) => ((startTurn(moves) === 'w') === (i % 2 === 0) ? 'w' : 'b');
@@ -382,7 +384,7 @@ function playMove(san) {
 }
 
 function explainBefore(plyIdx) {
-  if (S.mode !== 'learn') return false;
+  if (S.mode !== 'learn' || QUIZ) return false;
   if (settings.coach === 'every') return true;
   if (settings.coach === 'tap') return false;
   const key = pathKey(lines[S.lineIdx].moves, plyIdx + 1);
@@ -399,7 +401,7 @@ function awaitUser() {
   const showNote = explainBefore(plyIdx);
   const firstEver = plyIdx === 0 && S.startPly === 0 && !prog.finishedAny;
   if (S.mode === 'learn') {
-    if (settings.arrows === 'always' || (settings.arrows === 'notes' && showNote)) shapes = arrowFor(expected, fen);
+    if (!QUIZ && (settings.arrows === 'always' || (settings.arrows === 'notes' && showNote))) shapes = arrowFor(expected, fen);
     if (showNote) {
       setCoach('', (firstEver ? `<p>${esc(course.intro)}</p>` : '') + noteHtml(S.lineIdx, plyIdx));
       prog.seen[pathKey(moves, plyIdx + 1)] = true; save();
@@ -407,7 +409,7 @@ function awaitUser() {
     } else {
       if (firstEver) setCoach('', `<p>${esc(course.intro)}</p>`);
       else if (!S.lastNote) setCoach('', '');
-      setPrompt(settings.coach === 'tap' ? 'Your move.' : 'You know this one — your move.', 'info');
+      setPrompt(QUIZ ? `Find the best move for ${OUR === 'w' ? 'White' : 'Black'}.` : settings.coach === 'tap' ? 'Your move.' : 'You know this one — your move.', 'info');
     }
   } else if (S.mode === 'puzzles') {
     setPrompt(`Find the best move for ${OUR === 'w' ? 'White' : 'Black'}.`, 'info');
@@ -493,7 +495,7 @@ function onUserMove(orig, dest) {
     const fen = S.chess.fen();
     cg.set({ fen: test.fen(), lastMove: [orig, dest] });
     setTimeout(() => {
-      S.liveShapes = (S.mode === 'learn' || S.tries >= 2) && !['arena', 'puzzles'].includes(S.mode) ? arrowFor(expected, fen) : [];
+      S.liveShapes = ((S.mode === 'learn' && !QUIZ) || S.tries >= 2) && !['arena', 'puzzles'].includes(S.mode) ? arrowFor(expected, fen) : [];
       syncBoard({ shapes: S.liveShapes });
     }, 380);
     if (S.mode === 'arena') return finishArena(false, mv.san);

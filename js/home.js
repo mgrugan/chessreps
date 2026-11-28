@@ -26,7 +26,7 @@ function miniBoard(moves, color, fen) {
 async function card(c0) {
   let c = c0;
   let lines, total;
-  if (c.section === 'masters') {
+  if (c.section !== 'custom') {
     const data = (await import(`./courses/${c.id}.js`)).default;
     lines = data.lines.map(l => l.moves);
     total = lines.length;
