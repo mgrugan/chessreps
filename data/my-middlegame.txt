@@ -1,0 +1,16 @@
+Position 1|black|2kr3r/ppp2p2/2np1q1p/2b1p3/2B1P1Pp/3P1N2/PPP1QP2/R3K2R w KQ - 2 14|Nxh4 Nd4
+Position 2|black|r2q1r1k/1p4pp/p7/2n1p3/PbQ1P3/5P2/3N2PP/R4RK1 w - - 0 21|Qxb4 Nd3
+Position 3|black|r3r1k1/ppb2ppp/2p3q1/P2p3n/3B1P2/2P3PP/1P3NQ1/R4RK1 w - - 7 26|Ng4 f5
+Position 4|white|3r1b2/pbk1n1r1/2ppBB2/4p3/8/2N5/PPP2PPP/R4RK1 b - - 3 17|Rg6 Ne4
+Position 5|white|7r/2k1b3/3p4/p1p1p3/4N2r/P4P1P/1PP3P1/3R1RK1 b - - 0 25|Kc6 c4
+Position 6|white|r1b2rk1/pn1p1pp1/1p1P2qp/2pQ4/4N3/P7/1P1B1PPP/2R1R1K1 b - - 1 20|Rb8 Ng3
+Position 7|white|3r2k1/5p1p/p2q2p1/2p3Q1/3p4/7R/P3bPPP/4R1K1 b - - 5 36|d3 Qh6
+Position 8|white|3r1rk1/1b1q1pb1/pp5p/4p1p1/P2pP3/3Q1NPP/1PP1NRPK/3R4 b - - 1 27|Qxa4 g4
+Position 9|black|r2q2k1/1pp3pp/p2ppn2/6B1/P7/8/1PP2QPP/3R2K1 w - - 0 18|Rd3 Ne4
+Position 10|black|r1b2rk1/1p2qpbp/p1n1p3/3pN2p/3P1B2/P1N4P/1PPQ1PP1/R3R1K1 w - - 1 16|Nxd5 Qd8
+Position 11|black|r3r1k1/p4ppp/1q5b/1p2n3/2p1NP2/2P1P3/PPQ1K2P/3R1B1R w - - 1 25|Rd6 Nc6
+Position 12|black|r1b2r1k/1p2qpp1/3pn2p/2pnp3/4N3/PQPPN3/5PPP/R4RK1 w - - 0 21|Nxd5 Qd8
+Position 13|black|6k1/1r6/p3p1p1/P1rpPpPp/2pR1P1P/2P1PK2/2R5/8 w - - 0 46|Ra2 Rb1
+Position 14|white|rn3rk1/pp1b1ppp/2pp2q1/6B1/2B1P1nP/3P1Q2/PPP1N1P1/R4R1K b - - 2 15|Ne5 Qg3
+Position 15|black|8/1pQ3pp/p1ppk3/4p1Bn/P6R/7P/1PP2rPK/5q2 w - - 7 29|Qe7+ Kf5
+Position 16|white|r2q1rk1/p4pb1/bp1p3p/1N2p1p1/P3P3/5NPP/1PP3PK/R2Q1R2 b - - 0 19|Qd7 c4

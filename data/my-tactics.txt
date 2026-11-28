@@ -1,0 +1,24 @@
+Puzzle 1|white|1r1n1rk1/pb1p2p1/1p1P1N1p/2pq4/8/P1BQ2R1/1P3PPP/4R1K1 b - - 0 26|Rxf6 Re8+ Kf7 Re7+ Kf8 Qh7
+Puzzle 2|white|1k5r/ppp1qp1p/4bp2/1Q6/4B3/1P2P3/P1P3rP/K6R b - - 1 21|b6 Qc6
+Puzzle 3|black|8/6pp/5p2/8/2k2P2/1p4PP/4K3/2N5 w - - 0 49|Kd2 b2
+Puzzle 4|white|r1b1r1k1/5pbp/p1p3p1/3Pp2n/8/1PNB1PqP/P1P1Q1P1/2BRR1K1 b - - 0 17|e4 Nxe4 Bd4+ Be3
+Puzzle 5|black|r4rk1/5pp1/p2p2np/1pp5/2P2Pq1/2N3b1/PPB3Q1/R1B2RK1 w - - 2 22|cxb5 Nh4 Qe2 Qh3
+Puzzle 6|black|5R2/8/8/8/3p2PP/3k4/r7/3K4 w - - 5 55|Rc8 Ra1+ Rc1 Rxc1+ Kxc1 Ke2
+Puzzle 7|white|8/1b4p1/3p1P2/4p1P1/3kN3/3P1K2/8/8 b - - 0 47|Kxd3 f7
+Puzzle 8|white|r4rk1/p4p1p/b2ppQp1/2p5/4P3/3q4/P2B1PPP/3RR1K1 b - - 1 21|Qd4 e5
+Puzzle 9|white|1rr3k1/p3bppp/3p2P1/3Q3P/q1pRPB2/Pp3P2/1PP5/2K4R b - - 0 22|Bf6 Qxf7+ Kh8 h6
+Puzzle 10|white|r1bq1rk1/pppp1ppp/2n5/2b5/2B1N3/8/PPP2PPP/R1BQ1RK1 b - - 5 10|Bb6 Bg5
+Puzzle 11|white|1r3r1k/p5pp/2RB1b2/3Q3P/4P3/Pp3P2/1PP1q3/2K4R b - - 0 27|Bxb2+ Kxb2 bxc2+ Bb4
+Puzzle 12|white|8/3Q1kpp/1p3p2/4q3/3N4/6PP/5P1K/3r4 b - - 2 38|Kg6 Qg4+ Kf7 Qxd1
+Puzzle 13|white|r1b2r1k/1p3pp1/3Nn2p/2pNp3/7q/PQPP4/5PPP/R4RK1 b - - 0 22|Rd8 Nxf7+
+Puzzle 14|black|2R5/8/8/8/3p2PP/3k4/7r/3K4 w - - 7 56|Re8 Rh1+ Re1 Rxe1+ Kxe1 Kc2
+Puzzle 15|white|r4rk1/p3pp1p/6p1/2pn2N1/6P1/7P/P1P2P2/2KR2R1 b - - 1 22|Nc3 Rde1
+Puzzle 16|black|3r2k1/5pp1/1R6/2p1p2p/2Q1P3/5Pq1/PPP3P1/5K2 w - - 1 34|Rb7 Rd1+ Ke2 Qe1#
+Puzzle 17|black|1r3rk1/p3bppp/3p4/2pQ2PP/q3PB2/1p3P2/PPP5/2KR3R w - - 0 20|a3 bxc2
+Puzzle 18|white|r2q1rk1/ppp2pp1/3p1b1p/3N4/2Q1PBn1/8/PPPR1PPP/3R2K1 b - - 4 15|Be5 Bxe5 Nxe5 Qxc7 Qxc7 Nxc7
+Puzzle 19|white|B4k2/p4p1p/3R1p1b/1p2r3/2p4q/2P1P3/PPQK3P/4R3 b - - 2 32|Qxh2+ Kd1
+Puzzle 20|black|8/6pp/5p2/8/1k3P2/1p4PP/3K4/2N5 w - - 2 50|Ne2 Kc4
+Puzzle 21|white|rn1qk1nr/pp2ppbp/2pp2p1/8/2BPP1b1/2N1BN2/PPP2PPP/R2QK2R b KQkq - 1 6|b5 Bxf7+ Kxf7 Ng5+ Ke8 Qxg4
+Puzzle 22|black|5rk1/1R3pp1/1p6/2p1p2p/2Q1P3/5Pq1/PPP3P1/5K2 w - - 0 33|Rxb6 Rd8
+Puzzle 23|white|r3r1k1/5p1p/p1P3p1/7n/4B3/1Pb2Pqb/P1P1Q1P1/2BR1RK1 b - - 0 20|Qe5 gxh3 Bd4+ Rxd4
+Puzzle 24|black|6k1/Qp4pp/p1pp4/4p1Bn/P6R/7P/1PP2rPK/5q2 w - - 3 27|Qb8+ Rf8
