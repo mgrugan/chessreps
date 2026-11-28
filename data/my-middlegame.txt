@@ -10,7 +10,5 @@ Position 9|black|r2q2k1/1pp3pp/p2ppn2/6B1/P7/8/1PP2QPP/3R2K1 w - - 0 18|Rd3 Ne4
 Position 10|black|r1b2rk1/1p2qpbp/p1n1p3/3pN2p/3P1B2/P1N4P/1PPQ1PP1/R3R1K1 w - - 1 16|Nxd5 Qd8
 Position 11|black|r3r1k1/p4ppp/1q5b/1p2n3/2p1NP2/2P1P3/PPQ1K2P/3R1B1R w - - 1 25|Rd6 Nc6
 Position 12|black|r1b2r1k/1p2qpp1/3pn2p/2pnp3/4N3/PQPPN3/5PPP/R4RK1 w - - 0 21|Nxd5 Qd8
-Position 13|black|6k1/1r6/p3p1p1/P1rpPpPp/2pR1P1P/2P1PK2/2R5/8 w - - 0 46|Ra2 Rb1
 Position 14|white|rn3rk1/pp1b1ppp/2pp2q1/6B1/2B1P1nP/3P1Q2/PPP1N1P1/R4R1K b - - 2 15|Ne5 Qg3
-Position 15|black|8/1pQ3pp/p1ppk3/4p1Bn/P6R/7P/1PP2rPK/5q2 w - - 7 29|Qe7+ Kf5
 Position 16|white|r2q1rk1/p4pb1/bp1p3p/1N2p1p1/P3P3/5NPP/1PP3PK/R2Q1R2 b - - 0 19|Qd7 c4
