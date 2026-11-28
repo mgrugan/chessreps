@@ -26,11 +26,16 @@ applyTheme(settings);
 document.title = `${course.title} | OpenReps`;
 $('#course-title').textContent = course.title;
 
-const OUR = course.color === 'white' ? 'w' : 'b';
+let OUR = course.color === 'white' ? 'w' : 'b';   // changes per line in position-start courses
+const lineColor = i => lines[i]?.color || course.color;
+// which side moves at ply index i of a line (lines can start from a position with Black to move)
+const startTurn = moves => (moves.startFen ? moves.startFen.split(' ')[1] : 'w');
+const sideAt = (moves, i) => ((startTurn(moves) === 'w') === (i % 2 === 0) ? 'w' : 'b');
 const lines = course.lines;
 const commonPrefix = (() => {
   let n = 0;
   const first = lines[0].moves;
+  if (lines.some(l => l.fen)) return 0;
   while (n < first.length && lines.every(l => l.moves[n] === first[n])) n++;
   return Math.min(n, Math.min(...lines.map(l => l.moves.length)) - 1);
 })();
@@ -98,7 +103,7 @@ function syncBoard(opts = {}) {
     turnColor: ch.turn() === 'w' ? 'white' : 'black',
     lastMove: last ? [last.from, last.to] : undefined,
     check: ch.inCheck() ? (ch.turn() === 'w' ? 'white' : 'black') : false,
-    movable: { color: ourTurn || canPremove ? course.color : undefined, dests: ourTurn ? dests(ch) : new Map() },
+    movable: { color: ourTurn || canPremove ? (OUR === 'w' ? 'white' : 'black') : undefined, dests: ourTurn ? dests(ch) : new Map() },
     premovable: { enabled: !!settings.premove },
   });
   cg.setAutoShapes(opts.shapes || []);
@@ -150,9 +155,14 @@ function updateNav() {
 }
 
 // ---------------------------------------------------------------- notes / bubble
-const pathKey = (moves, n) => moves.slice(0, n).join(' ');
-function fenAt(moves, n) { const c = new Chess(); for (let i = 0; i < n; i++) c.move(moves[i]); return c.fen(); }
-function moveLabel(ply, san) { return `${Math.floor(ply / 2) + 1}${ply % 2 === 0 ? '.' : '...'}${san}`; }
+const pathKey = (moves, n) => (moves.prefix || '') + moves.slice(0, n).join(' ');
+function fenAt(moves, n) { const c = new Chess(moves.startFen); for (let i = 0; i < n; i++) c.move(moves[i]); return c.fen(); }
+function moveLabel(ply, san, moves = []) {
+  const f = moves.startFen ? moves.startFen.split(' ') : null;
+  const p = ply + (f && f[1] === 'b' ? 1 : 0);
+  const first = f ? +f[5] : 1;
+  return `${first + Math.floor(p / 2)}${p % 2 === 0 ? '.' : '...'}${san}`;
+}
 function noteFor(lineIdx, plyIdx) {
   const moves = lines[lineIdx].moves;
   const key = pathKey(moves, plyIdx + 1);
@@ -164,7 +174,7 @@ function noteHtml(lineIdx, plyIdx) {
   const san = lines[lineIdx].moves[plyIdx];
   const text = n.auto ? n.text.replace(/^\S+\s/, '') : n.text;
   const body = esc(text.charAt(0).toUpperCase() + text.slice(1)).replace(/(?<![A-Za-z0-9.])(\d+\.(?:\.\.)?[KQRBNO][^\s,.;:)]*|\d+\.(?:\.\.)?[a-h][x1-8][^\s,.;:)]*)/g, '<span class="move-ref">$1</span>');
-  const label = moveLabel(plyIdx, san);
+  const label = moveLabel(plyIdx, san, lines[lineIdx].moves);
   if (text.replace(/\.\s+/, '.').startsWith(label)) return `<p>${body}</p>`;
   return `<p><span class="move-ref">${esc(label)}</span> — ${body}</p>`;
 }
@@ -298,8 +308,8 @@ function viewPly(n) {
   if (n < 0 || n > S.ply) return;
   if (n === S.ply) { S.view = null; syncBoard({ shapes: S.liveShapes || [] }); if (S.ply > 0 && S.mode !== 'time') refreshCoachForCurrent(); return; }
   S.view = n;
-  const c = new Chess();
   const mv = lines[S.lineIdx].moves;
+  const c = new Chess(mv.startFen);
   let last = null;
   for (let i = 0; i < n; i++) last = c.move(mv[i]);
   cg.set({ fen: c.fen(), lastMove: last ? [last.from, last.to] : undefined, movable: { color: undefined, dests: new Map() }, check: c.inCheck() ? (c.turn() === 'w' ? 'white' : 'black') : false });
@@ -320,10 +330,18 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------------------------------------------------------------- line flow
+function setSide(idx) {
+  const color = lineColor(idx);
+  OUR = color[0];
+  if (cg.state.orientation !== color) cg.set({ orientation: color });
+  document.body.classList.toggle('orientation-black', color === 'black');
+  $('#evalbar').classList.toggle('flipped', color === 'black');
+}
 function startLine(idx, opts = {}) {
   S.token++;
   S.lineIdx = idx;
-  S.chess = new Chess();
+  S.chess = new Chess(lines[idx].moves.startFen);
+  setSide(idx);
   S.mistakes = 0; S.tries = 0; S.done = false; S.view = null; S.hinted = false; S.liveShapes = [];
   const skip = prog.skipStart && prog.finishedAny && S.mode !== 'puzzles';
   S.startPly = opts.startPly ?? (skip ? commonPrefix : 0);
@@ -747,7 +765,8 @@ function startPuzzle() {
   let best = null;
   for (let k = 0; k < 40; k++) {
     const li = randomFrom(pool);
-    const ourPlies = lines[li].moves.map((_, i) => i).filter(i => (i % 2 === 0 ? 'w' : 'b') === OUR && i >= Math.max(2, commonPrefix));
+    const mv = lines[li].moves, mine = lineColor(li)[0];
+    const ourPlies = mv.map((_, i) => i).filter(i => sideAt(mv, i) === mine && i >= (mv.startFen ? 1 : Math.max(2, commonPrefix)));
     if (!ourPlies.length) continue;
     const p = randomFrom(ourPlies);
     const d = puzzleDifficulty(li, p);

@@ -52,7 +52,7 @@ export const MASTERS = [
 
 export function listCourses() {
   return [
-    ...MASTERS.map(m => ({ ...m, section: 'masters' })),
+    ...MASTERS.map(m => ({ ...m, section: m.section || 'masters' })),
     ...getCustomCourses().map(c => ({ ...c, section: 'custom' })),
   ];
 }
@@ -110,10 +110,11 @@ export async function loadCourse(id) {
     };
     notes = { lineNames: {}, notes: c.notes || {} };
   }
-  base.lines = base.lines.map((l, i) => ({
-    ...l,
-    name: l.name || notes.lineNames[String(i + 1)] || '',
-  }));
+  base.lines = base.lines.map((l, i) => {
+    const moves = [...l.moves];
+    if (l.fen) { moves.startFen = l.fen; moves.prefix = l.fen + '|'; }
+    return { ...l, moves, name: l.name || notes.lineNames[String(i + 1)] || '' };
+  });
   base.notes = notes.notes;
   // trap lines are part of every training depth: put them first and grow each tier
   const traps = base.lines.map((l, i) => l.trap ? i : -1).filter(i => i >= 0);

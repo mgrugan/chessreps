@@ -10,8 +10,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const settings = getSettings();
 const [light, dark] = BOARDS[settings.board] || BOARDS.default;
 
-function miniBoard(moves, color) {
-  const ch = new Chess();
+function miniBoard(moves, color, fen) {
+  const ch = new Chess(fen);
   for (const m of moves) ch.move(m);
   let rows = ch.board();
   if (color === 'black') rows = rows.slice().reverse().map(r => r.slice().reverse());
@@ -23,12 +23,14 @@ function miniBoard(moves, color) {
   return `<div class="mini-board">${h}</div>`;
 }
 
-async function card(c) {
+async function card(c0) {
+  let c = c0;
   let lines, total;
   if (c.section === 'masters') {
     const data = (await import(`./courses/${c.id}.js`)).default;
     lines = data.lines.map(l => l.moves);
     total = lines.length;
+    if (data.lines[0]?.fen) c = { ...c, startFen: data.lines[0].fen, color: data.lines[0].color };
   } else {
     lines = c.lines.map(l => expandPgn(l.pgn).lines[0]?.moves || []);
     total = lines.length;
@@ -47,10 +49,10 @@ async function card(c) {
   const segs = 3, filled = total ? disc / total * segs : 0;
   const bar = Array.from({ length: segs }, (_, i) => `<i><b style="width:${Math.max(0, Math.min(1, filled - i)) * 100}%"></b></i>`).join('');
   el.innerHTML = `
-    <div class="thumb">${miniBoard(lines[0]?.slice(0, Math.max(1, n)) || [], c.color)}</div>
+    <div class="thumb">${c.startFen ? miniBoard(lines[0].slice(0, 1), c.color, c.startFen) : miniBoard(lines[0]?.slice(0, Math.max(1, n)) || [], c.color)}</div>
     <div class="info">
       <h3>${esc(c.title)}</h3>
-      <span class="side">${c.color === 'white' ? '<b class="w">WHITE</b>' : '<b>BLACK</b>'} ${c.section === 'custom' ? 'Your course' : 'Masters course'}</span>
+      <span class="side">${c.section === 'personal' ? '<b class="w">FOR YOU</b> Built from your games' : `${c.color === 'white' ? '<b class="w">WHITE</b>' : '<b>BLACK</b>'} ${c.section === 'custom' ? 'Your course' : 'Masters course'}`}</span>
       <p>${esc(c.blurb || toPgn((lines[0] || []).slice(0, n)))}</p>
       <span class="count">${total} lines${disc ? ` · ${disc} discovered` : ''}${due ? ` · ${due} due` : ''}</span>
       <div class="segbar">${bar}</div>
@@ -73,9 +75,11 @@ async function card(c) {
 
 async function render() {
   const all = listCourses();
-  for (const [sec, box] of [['masters', $('#masters')], ['custom', $('#custom')]]) {
+  for (const [sec, box] of [['personal', $('#personal')], ['masters', $('#masters')], ['custom', $('#custom')]]) {
+    if (!box) continue;
     box.innerHTML = '';
     const list = all.filter(c => c.section === sec);
+    if (!list.length && sec === 'personal') { box.closest('section')?.classList.add('hidden'); continue; }
     if (!list.length) box.innerHTML = '<p style="color:var(--muted);margin:0 2px">No imported courses yet — paste some PGN below.</p>';
     for (const c of list) box.appendChild(await card(c));
   }

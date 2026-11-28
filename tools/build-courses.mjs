@@ -39,21 +39,26 @@ for (const c of COURSES) {
   const firstTrap = raw.length;
   raw.push(...trapRows);
   const lines = raw.map((row, i) => {
-    let name = '', pgn = row;
-    if (row.includes('|')) [name, pgn] = row.split('|');
+    let name = '', pgn = row, fen = null, color = null;
+    const parts = row.split('|');
+    if (parts.length === 4) [name, color, fen, pgn] = parts;          // position-start line
+    else if (parts.length === 2) [name, pgn] = parts;
     const sans = parsePgnMoves(pgn);
-    const ch = new Chess();
+    const ch = fen ? new Chess(fen) : new Chess();
     const clean = [];
     for (const s of sans) {
       try { clean.push(ch.move(s).san); } catch (e) { console.error(`${c.id} line ${i + 1}: illegal ${s}`); allOk = false; break; }
     }
-    return i >= firstTrap ? { name: name.trim(), moves: clean, trap: true } : { name, moves: clean };
+    const extra = fen ? { fen, color: color.trim() } : {};
+    return i >= firstTrap ? { name: name.trim(), moves: clean, trap: true, ...extra } : { name, moves: clean, ...extra };
   });
   // repertoire consistency: we must always play the same move in the same position (by path)
-  const ourIdx = c.color === 'white' ? 0 : 1, chosen = new Map();
+  const chosen = new Map();
   lines.forEach((l, li) => l.moves.forEach((m, i) => {
-    if (i % 2 !== ourIdx) return;
-    const key = l.moves.slice(0, i).join(' ');
+    const startTurn = l.fen ? l.fen.split(' ')[1] : 'w';
+    const mover = (startTurn === 'w') === (i % 2 === 0) ? 'white' : 'black';
+    if (mover !== (l.color || c.color)) return;
+    const key = (l.fen ? l.fen + '|' : '') + l.moves.slice(0, i).join(' ');
     if (chosen.has(key) && chosen.get(key).m !== m) { console.error(`${c.id}: line ${li + 1} plays ${m} but line ${chosen.get(key).li + 1} plays ${chosen.get(key).m} after "${key}"`); allOk = false; }
     else chosen.set(key, { m, li });
   }));
