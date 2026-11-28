@@ -73,3 +73,7 @@ Then open http://localhost:8000.
 The coach notes were written for this project.
 
 Because it bundles GPL components, this project is distributed under the GPL-3.0.
+
+## Personal courses from your own games
+
+`tools/analyze-games.mjs` runs Stockfish over a player's games (exported from the Chess.com public API) and flags every move where the win chance dropped by 8% or more. `tools/make-personal-courses.mjs` turns those flags into two courses. **Your Missed Tactics** holds puzzles with a single clear solution: tactics you missed, or ones your mistake allowed (in those you play the opponent's side). **Your Middlegame: Better Squares** holds quiet moments where a clearly better square or plan existed. These courses start from the game position. In Learn they work as quizzes, so the move isn't shown until you've tried.
