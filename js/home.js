@@ -81,7 +81,8 @@ async function render() {
     const list = all.filter(c => c.section === sec);
     if (!list.length && sec === 'personal') { box.closest('section')?.classList.add('hidden'); continue; }
     if (!list.length) box.innerHTML = '<p style="color:var(--muted);margin:0 2px">No imported courses yet — paste some PGN below.</p>';
-    for (const c of list) box.appendChild(await card(c));
+    for (const c of list) { try { box.appendChild(await card(c)); } catch (e) { console.warn('skipping course', c.id, e); } }
+    if (sec === 'personal') box.closest('section')?.classList.toggle('hidden', !box.children.length);
   }
 }
 

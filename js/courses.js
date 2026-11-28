@@ -50,6 +50,20 @@ export const MASTERS = [
   },
 ];
 
+// Built from the player's own Chess.com rapid games.
+MASTERS.unshift(
+  {
+    id: 'my-tactics', title: 'Your Missed Tactics', color: 'white', section: 'personal', noteParts: ['my-tactics'],
+    blurb: 'Puzzles from your own rapid games: the tactics you missed, and the ones your opponents could have used against you.',
+    fallbackIntro: 'Every position here comes from one of your own games. Find the move you missed.',
+  },
+  {
+    id: 'my-middlegame', title: 'Your Middlegame: Better Squares', color: 'white', section: 'personal', noteParts: ['my-middlegame'],
+    blurb: 'Quiet middlegame moments from your games where a piece had a clearly better square or plan. Find it.',
+    fallbackIntro: 'These are calm positions from your games where a better square or plan was available. Find the improving move.',
+  },
+);
+
 export function listCourses() {
   return [
     ...MASTERS.map(m => ({ ...m, section: m.section || 'masters' })),
@@ -97,7 +111,7 @@ export async function loadCourse(id) {
   if (master) {
     base = (await import(`./courses/${id}.js`)).default;
     notes = await loadNotes(base.lines.some(l => l.trap) ? [...master.noteParts, `${id}-traps`] : master.noteParts);
-    base = { ...base, blurb: master.blurb, intro: notes.intro || master.fallbackIntro, section: 'masters' };
+    base = { ...base, blurb: master.blurb, intro: notes.intro || master.fallbackIntro, section: master.section || 'masters' };
   } else {
     const c = getCustomCourses().find(x => x.id === id);
     if (!c) throw new Error('Course not found');

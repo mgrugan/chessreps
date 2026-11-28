@@ -74,7 +74,8 @@ for (const c of byDrop) {
   const bestGainsMaterial = c.best.pv && (() => { // material swing along the best line (4 plies)
     let f = c.fen; for (const u of c.best.pv.slice(0, 4)) { try { f = play(f, u); } catch { break; } } return matFor(f, me) - matFor(c.fen, me) >= 2;
   })();
-  const punishWins = c.punish && (c.punish.mate || (c.punish.cp >= 200 && c.drop >= 15));
+  // punish.cp is from the player's view; punish.mate is from the opponent's (side to move) view
+  const punishWins = c.punish && (c.punish.mate > 0 || (c.punish.cp <= -200 && c.drop >= 15));
   const tactical = c.best.mate > 0 || c.bestIsCaptureOrCheck || bestGainsMaterial || punishWins;
   const middlegame = c.moveNo >= 10 && c.material >= 30 && c.material <= 70;
 
