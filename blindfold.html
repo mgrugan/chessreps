@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0c">
+  <title>Blindfold | OpenReps</title>
+  <meta name="description" content="Play blindfold chess by voice against bots from beginner to full strength.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bf-page">
+  <header class="site-head">
+    <a class="brand" href="./"><span class="logo">♞</span>openreps</a>
+    <span style="flex:1"></span>
+    <a class="pill-btn" href="./">All courses</a>
+  </header>
+
+  <main class="bf">
+    <!-- setup -->
+    <section class="bf-setup" id="setup">
+      <h1>Blindfold chess</h1>
+      <p class="bf-lead">The board stays hidden. The bot says its moves out loud; you say yours back. Ask "where are my pieces?", "what's on e4?" or "repeat" any time.</p>
+
+      <div class="group">
+        <div class="gi"><div class="lbl">Opponent</div><div class="bf-levels" id="levels"></div></div>
+        <div class="gi"><div class="lbl">You play</div>
+          <div class="tiles" id="color-tiles">
+            <button class="tile on" data-color="white"><span class="bf-king">♔</span>White</button>
+            <button class="tile" data-color="black"><span class="bf-king">♚</span>Black</button>
+            <button class="tile" data-color="random"><span class="bf-king">⚄</span>Random</button>
+          </div>
+        </div>
+        <div class="gi"><div class="lbl">Hands-free listening <label class="switch"><input type="checkbox" id="opt-handsfree" checked><span></span></label></div><div class="desc" style="margin-top:-4px">Listens automatically after the bot speaks. Turn off to use push-to-talk.</div></div>
+        <div class="gi"><div class="lbl">Say squares as NATO words <label class="switch"><input type="checkbox" id="opt-nato"><span></span></label></div><div class="desc" style="margin-top:-4px">"Knight to foxtrot 3" instead of "knight to F 3".</div></div>
+        <div class="gi"><div class="lbl">Speech speed</div><input type="range" id="opt-rate" min="0.7" max="1.4" step="0.05" value="1" style="width:100%"></div>
+        <div class="gi"><div class="lbl">Voice</div><select id="opt-voice"></select></div>
+        <div class="gi"><div class="lbl">AI assistant <span class="bf-ai-state" id="ai-state"></span></div>
+          <input type="text" id="opt-ai" placeholder="https://your-app.vercel.app/api/blindfold">
+          <div class="desc">Optional. Understands unclear speech and answers free-form questions ("is my king safe?"). Moves and board questions work without it.</div>
+        </div>
+      </div>
+      <button class="big-btn" id="start" style="margin-top:16px">▶ Start game</button>
+      <button class="btn" id="resume" style="margin-top:10px;width:100%" hidden>Resume last game</button>
+    </section>
+
+    <!-- game -->
+    <section class="bf-game hidden" id="game">
+      <div class="bf-top">
+        <span class="chip-btn" id="bf-opp"></span>
+        <span class="chip-btn" id="bf-turn"></span>
+      </div>
+
+      <div class="bf-said">
+        <div class="bf-bot-label">Bot</div>
+        <div class="bf-bot" id="bf-bot">—</div>
+        <div class="bf-you-label">You</div>
+        <div class="bf-you" id="bf-you">—</div>
+        <div class="bf-msg" id="bf-msg"></div>
+      </div>
+
+      <button class="bf-mic" id="mic" aria-label="Speak"><span class="ring"></span><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button>
+      <div class="bf-mic-label" id="mic-label">Tap to speak</div>
+
+      <form class="bf-type" id="type-form" autocomplete="off">
+        <input type="text" id="type-input" placeholder="…or type a move or question (e.g. Nf3, where is my queen)">
+        <button class="btn primary" type="submit">Send</button>
+      </form>
+
+      <div class="bf-quick">
+        <button class="abtn" data-say="repeat">🔁 Repeat</button>
+        <button class="abtn" data-say="where are my pieces">📋 My pieces</button>
+        <button class="abtn" data-say="where are your pieces">🎯 Its pieces</button>
+        <button class="abtn" data-say="read the moves">📜 Moves</button>
+        <button class="abtn" id="peek">👁 Peek board</button>
+        <button class="abtn" data-say="take back">↶ Undo</button>
+        <button class="abtn" data-say="help">❔ Help</button>
+        <button class="abtn danger" data-say="resign">🏳 Resign</button>
+      </div>
+
+      <div class="bf-board hidden" id="board-box"><div class="board-wrap" id="board-wrap"><div id="board"></div></div></div>
+      <div class="bf-pgn" id="pgn"></div>
+    </section>
+  </main>
+  <label id="haptic-label" aria-hidden="true" style="position:fixed;left:-9999px;top:0"><input type="checkbox" switch id="haptic-switch"></label>
+  <script type="module" src="js/blindfold.js"></script>
+</body>
+</html>

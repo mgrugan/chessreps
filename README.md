@@ -77,3 +77,21 @@ Because it bundles GPL components, this project is distributed under the GPL-3.0
 ## Personal courses from your own games
 
 `tools/analyze-games.mjs` runs Stockfish over a player's games (exported from the Chess.com public API) and flags every move where the win chance dropped by 8% or more. `tools/make-personal-courses.mjs` turns those flags into two courses. **Your Missed Tactics** holds puzzles with a single clear solution: tactics you missed, or ones your mistake allowed (in those you play the opponent's side). **Your Middlegame: Better Squares** holds quiet moments where a clearly better square or plan existed. These courses start from the game position. In Learn they work as quizzes, so the move isn't shown until you've tried.
+
+## Blindfold chess (voice)
+
+`blindfold.html` lets you play bots by voice with the board hidden. There are 8 levels, from Beginner (~600) to full-strength Stockfish 17.1. The bot says its moves aloud with the browser's text-to-speech. You answer by voice (Chrome, Edge and Safari have built-in speech recognition) or by typing. Ask "where are my pieces", "what's on e4", "where can my knight go", "who is winning", "repeat", "take back" or "peek" at any time. All of that runs in the browser; the spoken-move parser is `js/speech-parse.js`.
+
+### Optional AI helper on Vercel
+
+`api/blindfold.js` is a Vercel serverless function that calls Claude (`claude-opus-5-5`, low effort, server-side refusal fallback enabled). It handles speech the local parser can't match and free-form questions ("is my king safe?", "what is the bot threatening?"). It only returns moves from the legal-move list the page sends.
+
+1. On vercel.com, choose **Add New → Project** and import this GitHub repository. Use framework preset **Other**, no build command, and the repository root as the output directory.
+2. Under **Settings → Environment Variables**, add:
+   - `ANTHROPIC_API_KEY`: your Anthropic API key.
+   - `ALLOWED_ORIGINS`: `https://<your-user>.github.io`. Only needed if you keep using the GitHub Pages site.
+3. Deploy. Then either:
+   - use the `https://<project>.vercel.app` site, where the AI helper switches on automatically, or
+   - paste `https://<project>.vercel.app/api/blindfold` into **Blindfold → AI assistant** on the GitHub Pages site.
+
+Each AI request costs roughly a cent, and it is only made when the local parser can't handle what you said.

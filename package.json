@@ -1,0 +1,9 @@
+{
+  "name": "openreps",
+  "private": true,
+  "type": "module",
+  "description": "Free chess opening trainer. Static site; api/ holds the optional Vercel function for the blindfold voice assistant.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  }
+}
