@@ -381,3 +381,4 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(255,
 .bf-promo b { display: block; font-size: 18px; font-weight: 900; }
 .bf-promo small { color: var(--muted); font-size: 14px; }
 .bf-promo-go { margin-left: auto; font-weight: 900; white-space: nowrap; }
+.bf-mic { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

@@ -19,7 +19,7 @@ applyTheme(siteSettings);
 startTimer();
 const buzz = k => { if (siteSettings.haptics) haptic(k); };
 
-let opts = { level: 2, color: 'white', handsfree: true, nato: false, rate: 1, voice: '', ai: '', ...load().opts };
+let opts = { level: 2, color: 'white', nato: false, rate: 1, voice: '', ai: '', ...load().opts };
 if (!opts.ai && /vercel\.app$/.test(location.hostname)) opts.ai = '/api/blindfold';
 
 // ---------------------------------------------------------------- setup screen
@@ -33,7 +33,6 @@ document.querySelectorAll('#color-tiles .tile').forEach(t => {
   t.classList.toggle('on', t.dataset.color === opts.color);
   t.onclick = () => { opts.color = t.dataset.color; saveOpts(); document.querySelectorAll('#color-tiles .tile').forEach(x => x.classList.toggle('on', x === t)); };
 });
-$('#opt-handsfree').checked = opts.handsfree; $('#opt-handsfree').onchange = e => { opts.handsfree = e.target.checked; saveOpts(); };
 $('#opt-nato').checked = opts.nato; $('#opt-nato').onchange = e => { opts.nato = e.target.checked; saveOpts(); };
 $('#opt-rate').value = opts.rate; $('#opt-rate').oninput = e => { opts.rate = +e.target.value; saveOpts(); };
 $('#opt-ai').value = opts.ai; $('#opt-ai').onchange = e => { opts.ai = e.target.value.trim(); saveOpts(); aiState(); };
@@ -92,14 +91,13 @@ let speaking = false;
 function speak(text, after) {
   msg(text);
   if (!window.speechSynthesis) { after?.(); return; }
-  stopListening();
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.rate = opts.rate; u.lang = 'en-US';
   const v = speechSynthesis.getVoices().find(x => x.name === opts.voice); if (v) u.voice = v;
   speaking = true;
   let done = false;
-  const finish = () => { if (done) return; done = true; speaking = false; after?.(); autoListen(); };
+  const finish = () => { if (done) return; done = true; speaking = false; after?.(); };
   u.onend = u.onerror = finish;
   // some browsers never fire onend (no voices / background tab): don't get stuck
   setTimeout(finish, 1500 + text.length * 85 / opts.rate);
@@ -107,27 +105,70 @@ function speak(text, after) {
 }
 const say = m => moveToSpeech(m, { nato: opts.nato });
 
-// ---------------------------------------------------------------- speech in
+// ---------------------------------------------------------------- speech in: push-to-talk
+// Browsers (iOS Safari especially) only let the microphone start from a direct tap, so
+// listening always starts from the mic button: hold to talk, or tap to start and tap to stop.
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false;
+let rec = null, listening = false, heardFinal = false, lastAlts = [];
+const IDLE_LABEL = 'Hold to talk · or tap to start / stop';
+$('#mic-label').textContent = IDLE_LABEL;
 if (!SR) { $('#mic-label').textContent = 'Voice input not supported in this browser — type below (Chrome, Edge or Safari support it)'; $('#mic').disabled = true; }
+function setMic(on, label) { $('#mic').classList.toggle('on', on); $('#mic-label').textContent = label || (on ? 'Listening… release when done' : IDLE_LABEL); }
 function startListening() {
-  if (!SR || listening || speaking || over) return;
+  if (!SR || listening) return;
+  // pressing the mic interrupts the bot if it is still talking
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  speaking = false;
+  heardFinal = false; lastAlts = [];
   rec = new SR();
-  rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = true;
   rec.onresult = e => {
-    const r = e.results[e.results.length - 1];
-    const alts = [...r].map(a => a.transcript.trim()).filter(Boolean);
-    $('#bf-you').textContent = alts[0] || '…';
-    if (r.isFinal) handleHeard(alts);
+    // collect everything said during this press
+    const finals = [], interim = [];
+    for (const r of e.results) (r.isFinal ? finals : interim).push(r);
+    const parts = [...finals, ...interim];
+    const best = parts.map(r => r[0].transcript.trim()).join(' ').trim();
+    const last = parts[parts.length - 1];
+    lastAlts = [best, ...[...(last || [])].slice(1).map(a => (parts.slice(0, -1).map(r => r[0].transcript.trim()).join(' ') + ' ' + a.transcript.trim()).trim())].filter(Boolean);
+    $('#bf-you').textContent = best || '…';
   };
-  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { opts.handsfree = false; msg('Microphone blocked — allow it in your browser settings, or type moves below.', 'bad'); } };
-  rec.onend = () => { listening = false; $('#mic').classList.remove('on'); $('#mic-label').textContent = 'Tap to speak'; setTimeout(autoListen, 250); };
-  try { rec.start(); listening = true; $('#mic').classList.add('on'); $('#mic-label').textContent = 'Listening…'; } catch { listening = false; }
+  rec.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') msg('Microphone blocked — allow it for this site in your browser settings (on iPhone, also turn on Siri & Dictation), or type moves below.', 'bad');
+    else if (e.error === 'no-speech') msg("I didn't hear anything — hold the mic while you speak.", 'bad');
+  };
+  rec.onend = () => {
+    listening = false; setMic(false);
+    if (!heardFinal && lastAlts.length) { heardFinal = true; handleHeard(lastAlts); }
+  };
+  try { rec.start(); listening = true; setMic(true); buzz('tap'); } catch { listening = false; setMic(false); }
 }
-function stopListening() { if (rec && listening) { try { rec.abort(); } catch {} } listening = false; $('#mic').classList.remove('on'); }
-function autoListen() { if (opts.handsfree && !speaking && !listening && !over && !thinking && chess.turn() === me && !$('#game').classList.contains('hidden')) startListening(); }
-$('#mic').onclick = () => { buzz('tap'); if (listening) stopListening(); else { speechSynthesis?.cancel(); speaking = false; startListening(); } };
+// stop() (not abort) so the browser delivers what was said
+function stopListening() { if (rec && listening) { try { rec.stop(); } catch {} setMic(false, 'Working…'); } }
+
+// hold-to-talk with tap-to-toggle: a press shorter than 350 ms keeps listening until the next tap
+let pressStart = 0, tapMode = false;
+const mic = $('#mic');
+mic.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (listening && tapMode) { tapMode = false; stopListening(); return; }
+  pressStart = Date.now(); tapMode = false;
+  startListening();
+});
+const release = () => {
+  if (!listening || tapMode) return;
+  if (Date.now() - pressStart < 350) { tapMode = true; setMic(true, 'Listening… tap again when done'); return; }
+  stopListening();
+};
+mic.addEventListener('pointerup', release);
+mic.addEventListener('pointercancel', release);
+mic.addEventListener('contextmenu', e => e.preventDefault());
+// desktop: hold the space bar to talk
+let spaceDown = false;
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || e.repeat || e.target.closest('input, textarea, select') || $('#game').classList.contains('hidden')) return;
+  e.preventDefault(); spaceDown = true; pressStart = Date.now(); tapMode = false; startListening();
+});
+document.addEventListener('keyup', e => { if (e.code === 'Space' && spaceDown) { spaceDown = false; e.preventDefault(); stopListening(); } });
 
 // ---------------------------------------------------------------- understanding the player
 async function handleHeard(alts) {
@@ -207,7 +248,7 @@ async function runCommand(c) {
       return speak(`Took back. ${chess.turn() === me ? 'Your move.' : ''}`, () => { if (chess.turn() !== me) botTurn(); });
     }
     case 'resign': over = true; saveGame(); ui(); return speak('You resigned. Good game! Say new game to play again.');
-    case 'new': stopListening(); speechSynthesis?.cancel(); return showSetup();
+    case 'new': if (rec && listening) { try { rec.abort(); } catch {} } speechSynthesis?.cancel(); return showSetup();
     case 'show': return peek(true);
     case 'hide': return peek(false);
     case 'turn': return speak(over ? 'The game is over.' : chess.turn() === me ? 'It is your move.' : 'It is my move.');

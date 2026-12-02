@@ -80,7 +80,7 @@ Because it bundles GPL components, this project is distributed under the GPL-3.0
 
 ## Blindfold chess (voice)
 
-`blindfold.html` lets you play bots by voice with the board hidden. There are 8 levels, from Beginner (~600) to full-strength Stockfish 17.1. The bot says its moves aloud with the browser's text-to-speech. You answer by voice (Chrome, Edge and Safari have built-in speech recognition) or by typing. Ask "where are my pieces", "what's on e4", "where can my knight go", "who is winning", "repeat", "take back" or "peek" at any time. All of that runs in the browser; the spoken-move parser is `js/speech-parse.js`.
+`blindfold.html` lets you play bots by voice with the board hidden. There are 8 levels, from Beginner (~600) to full-strength Stockfish 17.1. The bot says its moves aloud with the browser's text-to-speech. You answer by push-to-talk: hold the mic button (or the space bar), or tap to start and stop. Chrome, Edge and Safari have built-in speech recognition. You can also type. Ask "where are my pieces", "what's on e4", "where can my knight go", "who is winning", "repeat", "take back" or "peek" at any time. All of that runs in the browser; the spoken-move parser is `js/speech-parse.js`.
 
 ### Optional AI helper on Vercel
 
