@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0c">
+  <title>Tactics | OpenReps</title>
+  <meta name="description" content="Pattern-recognition tactics training: learn motifs, mixed spaced practice, Woodpecker cycles and pattern spotting.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="tx-page">
+  <header class="site-head">
+    <a class="brand" href="./"><span class="logo">♞</span>openreps</a>
+    <span style="flex:1"></span>
+    <a class="pill-btn" href="./">All courses</a>
+  </header>
+
+  <!-- dashboard -->
+  <main class="tx-home" id="home">
+    <section class="tx-hero">
+      <h1>Tactics</h1>
+      <p>Train pattern recognition the way the research says works: learn a motif, then mix it with everything else, and keep seeing missed puzzles again until they stick.</p>
+      <div class="tx-stats" id="stats"></div>
+    </section>
+
+    <section class="tx-modes">
+      <button class="tx-mode primary" data-go="mixed"><span class="ic">🎯</span><span class="tx"><b>Daily mixed training</b><small id="mixed-sub">Spaced reviews + new puzzles from every pattern, theme hidden</small></span><span class="go">Start →</span></button>
+      <button class="tx-mode" data-go="woodpecker"><span class="ic">🪵</span><span class="tx"><b>Woodpecker cycles</b><small id="wood-sub">One fixed set, solved again and again, faster each cycle</small></span><span class="go">›</span></button>
+      <button class="tx-mode" data-go="spot"><span class="ic">⚡</span><span class="tx"><b>Spot the pattern</b><small>8 seconds: name the tactic you see</small></span><span class="go">›</span></button>
+      <button class="tx-mode" data-go="why"><span class="ic">🧠</span><span class="tx"><b>How this works</b><small>The learning science behind the modes</small></span><span class="go">›</span></button>
+    </section>
+
+    <div class="sec-h"><h2>Learn the patterns</h2><span id="learned-count"></span></div>
+    <div id="patterns"></div>
+    <p class="footer">Puzzles from the <a href="https://database.lichess.org/">Lichess puzzle database</a> (public domain), selected for popularity and rating reliability. Lessons and training design are original to OpenReps.</p>
+  </main>
+
+  <!-- lesson -->
+  <main class="tx-lesson hidden" id="lesson"></main>
+
+  <!-- play -->
+  <main class="tx-play hidden" id="play">
+    <div class="tx-play-head">
+      <button class="back" id="play-back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <div class="pbar"><i id="tx-pbar"></i></div>
+      <span class="chip-btn" id="tx-count">1/20</span>
+    </div>
+    <div class="tx-layout">
+      <div class="tx-board"><div class="board-wrap" id="board-wrap"><div id="board"></div></div></div>
+      <div class="tx-side">
+        <div class="bubble tx-bubble">
+          <div class="tx-tagline" id="tx-tag"></div>
+          <div class="note" id="tx-note"></div>
+          <div class="prompt" id="tx-prompt"></div>
+          <div class="tx-options hidden" id="tx-options"></div>
+          <div class="bubble-actions" id="tx-actions"></div>
+        </div>
+        <div class="tx-meta" id="tx-meta"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="modal-root"></div>
+  <label id="haptic-label" aria-hidden="true" style="position:fixed;left:-9999px;top:0"><input type="checkbox" switch id="haptic-switch"></label>
+  <script type="module" src="js/tactics.js"></script>
+</body>
+</html>

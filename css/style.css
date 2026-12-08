@@ -382,3 +382,57 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(255,
 .bf-promo small { color: var(--muted); font-size: 14px; }
 .bf-promo-go { margin-left: auto; font-weight: 900; white-space: nowrap; }
 .bf-mic { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* ---------- tactics ---------- */
+.tx-home, .tx-lesson { max-width: 980px; margin: 0 auto; padding: 8px 16px 50px; }
+.tx-hero h1 { font-size: clamp(32px, 6vw, 48px); font-weight: 900; margin: 6px 0 6px; }
+.tx-hero p { color: var(--muted); max-width: 640px; margin: 0 0 14px; font-size: 16px; }
+.tx-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin: 18px 0 8px; }
+.tx-mode { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.tx-mode.primary { background: var(--accent-grad); border-color: transparent; grid-column: 1 / -1; }
+.tx-mode .ic { font-size: 28px; }
+.tx-mode .tx { flex: 1; }
+.tx-mode b { display: block; font-size: 17px; font-weight: 900; }
+.tx-mode small { color: var(--muted); font-size: 13.5px; }
+.tx-mode.primary small { color: #ecdcff; }
+.tx-mode .go { font-weight: 900; }
+.tx-group { margin: 18px 2px 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+.tx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.tx-pat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; text-align: left; }
+.tx-pat .ic { font-size: 22px; }
+.tx-pat b { font-size: 14.5px; font-weight: 800; }
+.tx-pat small { color: var(--muted); font-size: 12px; }
+.tx-pat.learned { border-color: #3a6b45; }
+.tx-pat.learned b::after { content: ' ✓'; color: var(--good); }
+.mbar { height: 5px; border-radius: 9px; background: #2c2c32; overflow: hidden; margin-top: 4px; }
+.mbar i { display: block; height: 100%; background: var(--accent-grad); }
+.tx-back { color: var(--muted); font-weight: 800; margin: 6px 0 10px; }
+.tx-lesson-card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 20px; max-width: 640px; margin: 0 auto; }
+.tx-lesson-ic { font-size: 44px; }
+.tx-lesson-card h1 { margin: 4px 0 8px; font-size: 30px; font-weight: 900; }
+.tx-idea { font-size: 17px; line-height: 1.5; }
+.tx-lesson-card ul { padding-left: 20px; color: #d4d4d8; line-height: 1.6; margin-bottom: 18px; }
+.tx-small { color: var(--muted); font-size: 13.5px; }
+.bubble .tx-small { color: #6b6b74; }
+.tx-play { max-width: 1200px; margin: 0 auto; padding: 6px 16px 24px; }
+.tx-play-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.tx-play-head .back { color: var(--text); }
+.tx-layout { display: grid; grid-template-columns: auto minmax(300px, 400px); gap: 18px; justify-content: center; align-items: start; }
+.tx-board .board-wrap { width: min(calc(100vh - 150px), calc(100vw - 480px)); min-width: 280px; }
+.tx-bubble { max-height: none; }
+.tx-tagline { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.tx-tagline:empty { display: none; }
+.tx-tag { background: #f1e8ff; color: #6d28d9; font-weight: 800; font-size: 12.5px; padding: 3px 9px; border-radius: 99px; }
+.tx-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.tx-opt { background: #f0f0f3; color: #18181b; border-radius: 12px; padding: 12px 8px; font-weight: 800; font-size: 14.5px; }
+.tx-opt.right { background: #22c55e; color: #fff; }
+.tx-opt.wrong { background: #ef4444; color: #fff; }
+.tx-opt.dim { opacity: .45; }
+.tx-timer { font-size: 18px; letter-spacing: 4px; color: #7c3aed; margin: 0; }
+.tx-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.tx-table td, .tx-table th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+@media (max-width: 899px) {
+  .tx-layout { grid-template-columns: 1fr; gap: 10px; }
+  .tx-board .board-wrap { width: min(100vw - 32px, 70vh); margin: 0 auto; }
+  .tx-play { padding: 6px 16px 24px; }
+}
