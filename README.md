@@ -95,3 +95,14 @@ Because it bundles GPL components, this project is distributed under the GPL-3.0
    - paste `https://<project>.vercel.app/api/blindfold` into **Blindfold → AI assistant** on the GitHub Pages site.
 
 Each AI request costs roughly a cent, and it is only made when the local parser can't handle what you said.
+
+## Tactics trainer
+
+`tactics.html` holds 9,053 puzzles from the Lichess puzzle database, which is public domain. The puzzles cover 33 patterns, about 280 each. They were picked for reliability (≥800 plays, popularity ≥85%, low rating deviation) and spread over ratings from 600 to 2500. Rebuild the set with `zstd -dc lichess_db_puzzle.csv.zst | python3 -I tools/select-puzzles.py > tactics/puzzles.json`.
+
+The design follows the learning research:
+
+- **Learn a pattern** uses blocked practice for new skills. Each lesson gives the idea and a "what to look for" checklist, then 10 themed puzzles that ramp up to your rating. Score 6/10 and the pattern joins mixed training.
+- **Daily mixed training** uses interleaving with spaced retrieval. Due reviews and new puzzles come from every pattern, with the theme hidden and weak patterns weighted higher. A missed puzzle comes back 3 puzzles later, then after 1, 3, 7, 16, 35… days. An adaptive Elo keeps the puzzles near your level.
+- **Woodpecker cycles** are one fixed set of 120 puzzles, solved repeatedly with each cycle's time and accuracy tracked.
+- **Spot the pattern** gives you 8 seconds to name the motif, to train recognition speed.

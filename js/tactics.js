@@ -145,7 +145,7 @@ function finish(solvedLine) {
   setNote(`<p><b>${ok ? 'Solved!' : 'Solution'}:</b> ${esc(sanLine.join(' '))}</p>` +
     (lessons[0] ? `<p>${esc(lessons[0].idea)}</p>` : '') +
     `<p class="tx-small">Puzzle rating ${ratingOf(cur.id)} · <a href="https://lichess.org/training/${cur.id}" target="_blank" rel="noopener">open on Lichess</a></p>`);
-  setPrompt(ok ? `✓ Solved in ${(ms / 1000).toFixed(1)}s` : '✗ Missed — it will come back soon', ok ? 'good' : 'bad');
+  if (!cur.keepPrompt) setPrompt(ok ? `✓ Solved in ${(ms / 1000).toFixed(1)}s` : '✗ Missed — it will come back soon', ok ? 'good' : 'bad');
   buzz(ok ? 'done' : 'wrong');
   cur.onDone?.({ id: cur.id, ok, ms, hinted: cur.hinted });
 }
@@ -328,7 +328,7 @@ function spot() {
     const distract = SPOT.filter(x => !tags.includes(x)).sort(() => Math.random() - 0.5).slice(0, 3);
     const options = [correct, ...distract].sort(() => Math.random() - 0.5);
     setProgress(n - 1, 20, `🔥 ${streak}`);
-    startPuzzle(id, { showTheme: false, prompt: 'What pattern wins here?', onDone: () => {} });
+    startPuzzle(id, { showTheme: false, keepPrompt: true, prompt: 'What pattern wins here?', onDone: () => {} });
     setActions([]);
     const box = $('#tx-options'); box.classList.remove('hidden');
     let left = 8, answered = false;
@@ -417,3 +417,4 @@ function why() {
 document.querySelectorAll('.tx-mode').forEach(b => b.onclick = () => { buzz('tap'); ({ mixed, woodpecker, spot, why })[b.dataset.go](); });
 $('#play-back').onclick = () => { if (session && session.results.length && !confirm('Leave this session? Your progress so far is saved.')) return; home(); };
 home();
+window.__txCur = () => cur && { id: cur.id, ply: cur.ply, moves: cur.moves, color: cur.color, done: cur.done };  // read-only hook for automated tests
