@@ -7,6 +7,8 @@ import fs from 'node:fs';
 const THEMES = ['worstPiece', 'outpost', 'pawnBreak', 'rightTrade', 'prophylaxis', 'openFile', 'space', 'development'];
 const puzzles = {}, themes = Object.fromEntries(THEMES.map(t => [t, []]));
 const seenFen = new Set();
+// SKIP="1:52,1:58" leaves out batch:idx pairs (borderline exercises)
+const skip = new Set((process.env.SKIP || '').split(',').filter(Boolean));
 let n = 0, batch = 0;
 for (const arg of process.argv.slice(2)) {
   batch++;
@@ -15,7 +17,7 @@ for (const arg of process.argv.slice(2)) {
   for (const f of outs.split(',')) {
     if (!fs.existsSync(f)) { console.error('missing', f); continue; }
     for (const e of JSON.parse(fs.readFileSync(f, 'utf8'))) {
-      if (!e.keep) continue;
+      if (!e.keep || skip.has(`${batch}:${e.idx}`)) continue;
       const c = cands[e.idx];
       if (!c || !THEMES.includes(e.theme) || !e.why || e.why.length < 150) { console.error('skip', batch, e.idx, e.theme); continue; }
       if (seenFen.has(c.fen)) continue;

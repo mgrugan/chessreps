@@ -436,7 +436,7 @@ function home() {
   let personalHtml = '';
   if (ops.length) personalHtml += `<div class="sec-h"><h2>Your openings</h2><span>Tactics from the openings you play most</span></div><div class="tx-grid wide">${ops.map(o => tile(o, `${o.personal?.games ? o.personal.games + ' games · ' : ''}${o.pool.length} puzzles`)).join('')}</div>`;
   if (mgs.length) personalHtml += `<div class="sec-h"><h2>Middlegame tactics</h2><span>${PERSONAL ? 'Most-missed in your games first' : 'By pattern'}</span></div><div class="tx-grid">${mgs.map(o => tile(o, (o.missed + o.allowed) ? `${o.missed + o.allowed}× in your games` : `${o.pool.length} puzzles`)).join('')}</div>`;
-  if (poss.length) personalHtml += `<div class="sec-h"><h2>Positional play</h2><span>Quiet moves, explained in depth</span></div><div class="tx-grid">${poss.map(o => tile(o, `${o.pool.length} positions`)).join('')}</div>`;
+  if (poss.length) personalHtml += `<div class="sec-h"><h2>Positional play</h2><span>Quiet moves, explained in depth</span></div><div class="tx-grid">${poss.map(o => tile(o, `${o.pool.length} position${o.pool.length === 1 ? '' : 's'}`)).join('')}</div>`;
   $('#personal').innerHTML = personalHtml;
   $('#personal').querySelectorAll('.tx-pat').forEach(b => b.onclick = () => lesson(b.dataset.t));
   const groups = [...new Set(LESSONS.map(l => l.group))];
