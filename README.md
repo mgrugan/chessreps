@@ -106,3 +106,35 @@ The design follows the learning research:
 - **Daily mixed training** uses interleaving with spaced retrieval. Due reviews and new puzzles come from every pattern, with the theme hidden and weak patterns weighted higher. A missed puzzle comes back 3 puzzles later, then after 1, 3, 7, 16, 35… days. An adaptive Elo keeps the puzzles near your level.
 - **Woodpecker cycles** are one fixed set of 120 puzzles, solved repeatedly with each cycle's time and accuracy tracked.
 - **Spot the pattern** gives you 8 seconds to name the motif, to train recognition speed.
+
+### Personalised tactics sections
+
+Three extra groups on the tactics page are built from a player's Chess.com games. They use only aggregate statistics from those games: none of the player's own positions or game links are stored.
+
+- **Your openings**: for each opening the player meets most, 300 Lichess puzzles from games in that opening, taken from the opening or early middlegame, with the solver on the player's side. Each section has a lesson on the opening's typical tactical patterns and lets you practise one pattern inside that opening.
+- **Middlegame tactics**: 170 extra middlegame puzzles for each of 24 patterns, ordered by how often each pattern decided the player's analysed games.
+- **Positional play**: quiet positions from master games in the player's openings, where one calm move is clearly best. Each comes with an in-depth explanation of why that move is needed and why the natural alternatives are worse.
+
+To rebuild them:
+
+```bash
+node tools/analyze-games.mjs games.json mistakes.json --depth 13
+```
+
+```bash
+node tools/classify-mistakes.mjs mistakes.json games.json stats.json
+```
+
+```bash
+zstd -dc lichess_db_puzzle.csv.zst | python3 -I tools/select-extra.py tools/my-openings.json tactics/puzzles.json > tactics/extra.json
+```
+
+```bash
+node tools/mine-positional.mjs candidates.json --per 7
+```
+
+```bash
+node tools/build-positional.mjs candidates.json:explanations.json
+```
+
+`tools/my-openings.json` lists the openings, the side played, and the Lichess opening tags used for each.

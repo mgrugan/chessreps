@@ -10,7 +10,8 @@ import fs from 'node:fs';
 
 const outFile = process.argv[2];
 const PER = +(process.argv[process.argv.indexOf('--per') + 1] || 7) || 7;
-const openings = JSON.parse(fs.readFileSync(new URL('./my-openings.json', import.meta.url), 'utf8'));
+const listArg = process.argv.indexOf('--openings');
+const openings = JSON.parse(fs.readFileSync(listArg > 0 ? process.argv[listArg + 1] : new URL('./my-openings.json', import.meta.url), 'utf8'));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let last = 0;
 async function get(url, json = true) {
@@ -27,7 +28,7 @@ const sf = spawn('/usr/games/stockfish'); let out = '';
 sf.stdout.on('data', d => { out += d; });
 const send = s => sf.stdin.write(s + '\n');
 async function waitFor(re) { while (!re.test(out)) await sleep(5); }
-send('uci'); send('setoption name Threads value 4'); send('setoption name Hash value 256'); send('setoption name MultiPV value 3'); send('isready');
+send('uci'); send('setoption name Threads value 2'); send('setoption name Hash value 256'); send('setoption name MultiPV value 3'); send('isready');
 await waitFor(/readyok/);
 async function analyse(fen, depth) {
   out = ''; send('position fen ' + fen); send('go depth ' + depth); await waitFor(/bestmove/);
