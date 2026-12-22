@@ -1,0 +1,13 @@
+[
+  { "key": "italian", "name": "Italian Game", "icon": "🇮🇹", "color": "both", "tags": ["Italian_Game"], "play": "e2e4 e7e5 g1f3 b8c6 f1c4", "match": ["Giuoco-Piano", "Italian-Game"] },
+  { "key": "scandinavian", "name": "Against the Scandinavian", "icon": "🛡️", "color": "white", "tags": ["Scandinavian_Defense"], "play": "e2e4 d7d5 e4d5", "match": ["Scandinavian"] },
+  { "key": "caro-kann", "name": "Caro-Kann", "icon": "🧱", "color": "both", "tags": ["Caro-Kann_Defense"], "play": "e2e4 c7c6 d2d4 d7d5", "match": ["Caro-Kann"] },
+  { "key": "sicilian", "name": "Against the Sicilian", "icon": "⚔️", "color": "white", "tags": ["Sicilian_Defense"], "play": "e2e4 c7c5 g1f3", "match": ["Sicilian"] },
+  { "key": "petrov-philidor", "name": "Against the Petrov & Philidor", "icon": "🐎", "color": "white", "tags": ["Russian_Game", "Philidor_Defense"], "play": "e2e4 e7e5 g1f3 g8f6", "match": ["Petrov", "Philidor"] },
+  { "key": "pirc-modern", "name": "Against the Pirc & Modern", "icon": "🏹", "color": "white", "tags": ["Pirc_Defense", "Modern_Defense"], "play": "e2e4 d7d6 d2d4 g8f6 b1c3 g7g6", "match": ["Pirc", "Modern-Defense"] },
+  { "key": "queens-pawn", "name": "Black vs 1.d4: Queen's Pawn & London", "icon": "♛", "color": "black", "tags": ["Queens_Pawn_Game", "London_System"], "play": "d2d4 d7d5 g1f3 g8f6", "match": ["Queens-Pawn", "London"] },
+  { "key": "qgd", "name": "Black vs the Queen's Gambit", "icon": "👑", "color": "black", "tags": ["Queens_Gambit_Declined", "Queens_Gambit_Accepted", "Slav_Defense"], "play": "d2d4 d7d5 c2c4 e7e6", "match": ["Queens-Gambit", "Slav"] },
+  { "key": "four-knights", "name": "Black in the Four Knights & Scotch", "icon": "♞", "color": "black", "tags": ["Four_Knights_Game", "Scotch_Game"], "play": "e2e4 e7e5 g1f3 b8c6 b1c3 g8f6", "match": ["Four-Knights", "Scotch"] },
+  { "key": "ruy-lopez", "name": "Black in the Ruy Lopez", "icon": "🏰", "color": "black", "tags": ["Ruy_Lopez"], "play": "e2e4 e7e5 g1f3 b8c6 f1b5", "match": ["Ruy-Lopez"] },
+  { "key": "bishops-vienna", "name": "Black vs the Bishop's Opening & Vienna", "icon": "🎻", "color": "black", "tags": ["Bishops_Opening", "Vienna_Game"], "play": "e2e4 e7e5 f1c4 g8f6", "match": ["Bishops-Opening", "Vienna"] }
+]

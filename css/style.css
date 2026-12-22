@@ -436,3 +436,17 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(255,
   .tx-board .board-wrap { width: min(100vw - 32px, 70vh); margin: 0 auto; }
   .tx-play { padding: 6px 16px 24px; }
 }
+
+.tx-grid.wide { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.tx-pat.opening { border-color: #3b2a5c; background: linear-gradient(135deg, #1d1630, #161619); }
+.tx-pat.positional { border-color: #2a4a5c; background: linear-gradient(135deg, #14232c, #161619); }
+.tx-plist { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.tx-plist div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.tx-plist b { display: block; margin-bottom: 2px; }
+.tx-plist span { color: #cfcfd4; font-size: 14.5px; line-height: 1.45; }
+.tx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.tx-chip { background: var(--panel-3); border-radius: 99px; padding: 8px 12px; font-weight: 800; font-size: 13.5px; }
+.tx-chip small { color: var(--muted); font-weight: 700; margin-left: 4px; }
+.tx-personal { background: #24183a; border: 1px solid #3b2a5c; border-radius: 12px; padding: 10px 12px; font-size: 14.5px; }
+.tx-lesson-card h3 { margin: 18px 0 8px; font-size: 16px; }
+.tx-lesson-card p { line-height: 1.55; color: #dcdce0; }
