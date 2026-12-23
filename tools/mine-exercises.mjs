@@ -19,7 +19,11 @@ const SCAN = rest.includes('--scan');
 const onlySec = opt('--sections')?.split(',');
 const MAXG = +(opt('--max') || 1e9);
 const outFile = `${outPrefix}.${shard}.jsonl`, doneFile = `${outPrefix}.${shard}.done`;
-const done = new Set(fs.existsSync(doneFile) ? fs.readFileSync(doneFile, 'utf8').split('\n') : []);
+// games finished by any worker (workers can be added or re-sharded while others run)
+import path from 'node:path';
+const done = new Set();
+const refreshDone = () => { const dir = path.dirname(outPrefix), base = path.basename(outPrefix); for (const f of fs.readdirSync(dir)) if (f.startsWith(base + '.') && f.endsWith('.done')) for (const id of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) done.add(id); };
+refreshDone();
 const eng = await startEngine({ threads: 1, hash: 64 });
 const D1 = +(opt("--d1") || 15), D2 = D1 - 2;   // fast first pass; chosen exercises are re-verified deeper by tools/verify-exercises.mjs
 
@@ -65,7 +69,9 @@ for (let k = 0; lists.some(l => k < l.length); k++) for (const l of lists) if (k
 let seen = 0, made = 0, idx = -1;
 for (const g of work) {
   idx++;
-  if (idx % nShards !== shard || done.has(g.id)) continue;
+  if (idx % nShards !== shard) continue;
+  if (idx % 40 === shard) refreshDone();
+  if (done.has(g.id)) continue;
   if (seen >= MAXG) break;
   seen++;
   const S = g.sec[0], sgn = S === 'w' ? 1 : -1;

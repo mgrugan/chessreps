@@ -33,7 +33,12 @@ for (const S of SECTIONS) {
   const mist = review.mistakes.filter(m => m.section === S.key && m.pattern !== 'lost');
   const byPattern = {}; for (const m of mist) { const k = m.pattern === 'short' ? 'deep' : m.pattern; byPattern[k] = (byPattern[k] || 0) + 1; }
   const ids = { tactic: [], defend: [], positional: [] };
-  for (const c of sel.sections[S.key] || []) {
+  // two exercises a move or two apart in the same game teach the same thing: keep the longer solution
+  const list = sel.sections[S.key] || [];
+  const usable = c => { const k = c.id + ':' + c.ply; return ver[k]?.ok && why[k]?.keep !== false && (why[k]?.why || DRAFT); };
+  const twin = c => list.some(o => o !== c && o.id === c.id && Math.abs(o.ply - c.ply) <= 4 && usable(o) && ((ver[o.id + ':' + o.ply]?.line || o.line).length > (ver[c.id + ':' + c.ply]?.line || c.line).length || ((ver[o.id + ':' + o.ply]?.line || o.line).length === (ver[c.id + ':' + c.ply]?.line || c.line).length && o.ply > c.ply)));
+  for (const c of list) {
+    if (usable(c) && twin(c)) { dropped++; continue; }
     const key = c.id + ':' + c.ply; const v = ver[key]; const w = why[key];
     if (!v?.ok) { if (!DRAFT || v) { dropped++; continue; } }
     if (w && w.keep === false) { dropped++; continue; }

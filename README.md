@@ -109,32 +109,45 @@ The design follows the learning research:
 
 ### Personalised tactics sections
 
-Three extra groups on the tactics page are built from a player's Chess.com games. They use only aggregate statistics from those games: none of the player's own positions or game links are stored.
+The tactics page has sections built around one player's own games. Nothing from those games is published except counts and written descriptions of the mistake patterns: none of the player's positions are used as exercises.
 
-- **Your openings**: for each opening the player meets most, 300 Lichess puzzles from games in that opening, taken from the opening or early middlegame, with the solver on the player's side. Each section has a lesson on the opening's typical tactical patterns and lets you practise one pattern inside that opening.
-- **Middlegame tactics**: 170 extra middlegame puzzles for each of 24 patterns, ordered by how often each pattern decided the player's analysed games.
-- **Positional play**: quiet positions from master games in the player's openings, where one calm move is clearly best. Each comes with an in-depth explanation of why that move is needed and why the natural alternatives are worse.
+**How the exercises are made**
 
-To rebuild them:
+1. `tools/review-games.mjs` checks every move of the player's recent games with Stockfish and stores each inaccuracy, mistake and blunder with the engine's lines.
+2. `tools/lib/profile.mjs` labels each one with a pattern: a quiet strong move that was missed, a forcing line several moves deep, a sacrifice, a tactic that was allowed two or more moves ahead, an immediate loss, or positional drift.
+3. `tools/collect-pool.py` reads a Lichess database dump (CC0) and keeps real rapid and classical games that repeat the player's own opening moves for at least the first 6 to 8 plies.
+4. `tools/mine-exercises.mjs` searches those games for three kinds of position, on the player's side of the board, and verifies each with Stockfish:
+   - **Find the win**: a line of several exact moves, or a single quiet move that is far stronger than anything else. One-move wins are left out.
+   - **Hold the position**: only one move holds, and the natural move a real player chose loses.
+   - **Best move**: no tactic, but one calm move is clearly better than the natural one.
+5. `tools/select-exercises.mjs` picks exercises for each opening in proportion to the player's own mistake profile there, preferring pawn structures close to the ones in their games.
+6. `tools/verify-exercises.mjs` re-checks every chosen exercise at a higher depth and cuts each solution where more than one move works.
+7. Each exercise gets a written explanation, and `tools/build-own.mjs` assembles `tactics/own.json`.
 
 ```bash
-node tools/analyze-games.mjs games.json mistakes.json --depth 13
+node tools/review-games.mjs games.json review.json --deep 20
 ```
 
 ```bash
-node tools/classify-mistakes.mjs mistakes.json games.json stats.json
+curl -s https://database.lichess.org/standard/lichess_db_standard_rated_YYYY-MM.pgn.zst | zstd -dc | mawk -f tools/prefilter-pool.awk | python3 -I tools/collect-pool.py userlines.json pool.jsonl
 ```
 
 ```bash
-zstd -dc lichess_db_puzzle.csv.zst | python3 -I tools/select-extra.py tools/my-openings.json tactics/puzzles.json > tactics/extra.json
+node tools/mine-exercises.mjs pool.jsonl mined --shard 0/4 --scan --cap 110
 ```
 
 ```bash
-node tools/mine-positional.mjs candidates.json --per 7
+node tools/select-exercises.mjs review.json userlines-full.json mined selected.json --per 30
 ```
 
 ```bash
-node tools/build-positional.mjs candidates.json:explanations.json
+node tools/verify-exercises.mjs selected.json verified --shard 0/4 --depth 18
 ```
 
-`tools/my-openings.json` lists the openings, the side played, and the Lichess opening tags used for each.
+```bash
+node tools/build-own.mjs review.json userlines-full.json selected.json verified texts/
+```
+
+The sections themselves (which openings, which side) are defined in `tools/lib/sections.mjs`.
+
+**Positional play: master games** is a separate, smaller set: quiet positions from master games in the same openings, each with an in-depth explanation (`tools/mine-positional.mjs`, `tools/build-positional.mjs`, `tactics/positional.json`).

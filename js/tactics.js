@@ -3,7 +3,7 @@
 import { Chessground } from '../vendor/chessground.min.js';
 import { Chess } from '../vendor/chess.js';
 import { LESSONS, LESSON_BY_ID, tagName } from './tactics-lessons.js';
-import { OPENING_LESSONS, MIDDLEGAME_EXTRA, MIDDLEGAME_NOTES, POSITIONAL_LESSONS } from './tactics-personal.js';
+import { OWN_PATTERNS, OWN_KINDS, POSITIONAL_LESSONS } from './tactics-personal.js';
 import { getSettings } from './store.js';
 import { applyTheme } from './theme.js';
 import { haptic, confetti, toast } from './fx.js';
@@ -21,34 +21,33 @@ const buzz = k => { if (settings.haptics) haptic(k); };
 const DB = await (await fetch(new URL('../tactics/puzzles.json', import.meta.url))).json();
 const P = DB.puzzles;                       // id -> [fen, moves, rating, themes, why?, alternatives?]
 const THEME_IDS = DB.themes;                // theme -> [ids sorted by rating]
-// optional personalised data: opening + middlegame puzzles, positional exercises, the player's stats
+// optional personalised data
+//   own.json        exercises built from real games in the player's own opening lines, chosen by their mistake profile
+//   positional.json explained quiet positions from master games
 const loadJson = async f => { try { const r = await fetch(new URL('../tactics/' + f, import.meta.url)); return r.ok ? await r.json() : null; } catch { return null; } };
-const [EXTRA, POS, PERSONAL] = await Promise.all([loadJson('extra.json'), loadJson('positional.json'), loadJson('personal.json')]);
-const baseMg = {};                          // base puzzles that are middlegame positions, by theme
-for (const [id, p] of Object.entries(P)) if (p[3].includes('middlegame')) for (const t of p[3].split(' ')) (baseMg[t] ||= []).push(id);
-if (EXTRA) Object.assign(P, EXTRA.puzzles);
+const [OWN, POS] = await Promise.all([loadJson('own.json'), loadJson('positional.json')]);
+if (OWN) Object.assign(P, OWN.puzzles);       // own: [startFen, moves, level, 'own <kind> <pattern> <section>', why, alts, { wrongUci: refutation }]
 if (POS) Object.assign(P, POS.puzzles);
-const BASE_COUNT = Object.keys(DB.puzzles).length;
 
 // every trainable section: base patterns plus the personalised ones
 const SECTIONS = {};
 for (const l of LESSONS) SECTIONS[l.id] = { ...l, kind: 'pattern', pool: THEME_IDS[l.id] || [] };
-if (EXTRA) {
-  for (const o of OPENING_LESSONS) {
-    const pool = EXTRA.openings?.[o.key] || [];
-    if (pool.length) SECTIONS['op:' + o.key] = { ...o, id: 'op:' + o.key, kind: 'opening', group: 'Your openings', pool, personal: PERSONAL?.openings?.[o.key] };
+if (OWN) {
+  for (const o of OWN.sections) {
+    const pool = [...o.ids.tactic, ...o.ids.defend, ...o.ids.positional];
+    if (pool.length) SECTIONS['op:' + o.key] = { ...o, id: 'op:' + o.key, kind: 'opening', pool };
   }
-  for (const [t, ids] of Object.entries(EXTRA.middlegame || {})) {
-    const L = LESSON_BY_ID[t] || MIDDLEGAME_EXTRA[t];
-    if (!L || !ids.length) continue;
-    const mate = ['mateIn2', 'mateIn3', 'backRankMate'].includes(t) ? 'mate' : t;
-    SECTIONS['mg:' + t] = { id: 'mg:' + t, kind: 'middlegame', group: 'Middlegame', name: L.name, icon: L.icon, idea: L.idea, look: L.look, note: MIDDLEGAME_NOTES[t],
-      pool: [...new Set([...ids, ...(baseMg[t] || [])])], missed: PERSONAL?.missed?.[mate] || 0, allowed: PERSONAL?.allowed?.[mate] || 0 };
+  for (const L of OWN_PATTERNS) {
+    const pool = OWN.patterns?.[L.key]?.ids || [];
+    if (pool.length) SECTIONS['mp:' + L.key] = { ...L, id: 'mp:' + L.key, kind: 'mistake', pool, yours: OWN.patterns[L.key].yours || 0 };
   }
 }
 if (POS) for (const L of POSITIONAL_LESSONS) if (POS.themes?.[L.id]?.length) SECTIONS['pos:' + L.id] = { ...L, id: 'pos:' + L.id, kind: 'positional', group: 'Positional play', pool: POS.themes[L.id] };
-const isPositional = id => P[id][3].startsWith('positional');
-const sectionFor = t => LESSON_BY_ID[t] || SECTIONS['pos:' + t];
+const isOwn = id => P[id][3].startsWith('own ');
+const ownKind = id => isOwn(id) ? P[id][3].split(' ')[1] : null;
+const isPositional = id => P[id][3].startsWith('positional') || ownKind(id) === 'positional';
+const explained = id => isOwn(id) || P[id][3].startsWith('positional');      // has a written explanation, no Lichess rating
+const sectionFor = t => LESSON_BY_ID[t] || SECTIONS['pos:' + t] || SECTIONS['mp:' + t] || SECTIONS['op:' + t];
 const KEY = 'openreps:tactics';
 function loadState() {
   try { return { rating: 1400, srs: {}, themes: {}, learned: {}, wood: null, log: [], spot: { best: 0 }, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
@@ -72,7 +71,8 @@ function schedule(id, ok) {
 const dueIds = () => Object.entries(st.srs).filter(([id, s]) => s.due <= Date.now() && P[id]).sort((a, b) => a[1].due - b[1].due).map(([id]) => id);
 function recordTheme(id, ok, ms, section) {
   const keys = themesOf(id).filter(t => LESSON_BY_ID[t]);
-  if (section && !keys.includes(section)) keys.push(section);
+  if (isOwn(id)) { const [, , pat, sec] = themesOf(id); keys.push('mp:' + pat, 'op:' + sec); }
+  else if (section && !keys.includes(section)) keys.push(section);
   for (const t of keys) {
     const r = st.themes[t] || { tries: 0, ok: 0, ms: 0 };
     r.tries++; if (ok) r.ok++; r.ms += Math.min(ms, 180000);
@@ -123,7 +123,11 @@ function startPuzzle(id, opts) {
     if (settings.haptics) haptic('move');
     sync();
     cur.start = Date.now();
-    setPrompt(opts.prompt || (isPositional(id) ? `${color === 'white' ? 'White' : 'Black'} to move. No tactic here — find the best positional move.` : `${color === 'white' ? 'White' : 'Black'} to move — find the best move.`), 'info');
+    const who = color === 'white' ? 'White' : 'Black'; const n = Math.ceil((cur.moves.length - 1) / 2);
+    const k = ownKind(id);
+    setPrompt(opts.prompt || (k === 'tactic' ? (n > 1 ? `${who} to move. There is a win here — it takes ${n} exact moves.` : `${who} to move. One move is far stronger than the rest, and it is not obvious.`)
+      : k === 'defend' ? `${who} to move. Careful: only one move holds. Work out what they are threatening first.`
+      : isPositional(id) ? `${who} to move. No tactic here — find the best positional move.` : `${who} to move — find the best move.`), 'info');
     setActions([{ label: '💡 Hint', onClick: hint }, { label: 'Show solution', onClick: reveal }]);
     void m;
   }, 650);
@@ -148,7 +152,8 @@ function onMove(orig, dest) {
     cg.set({ fen: test.fen(), lastMove: [orig, dest] });
     const wrap = $('#board-wrap'); wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
     setTimeout(() => sync(), 400);
-    setPrompt(`✗ ${esc(m.san)} isn't it. Try again — or take a hint.`, 'bad');
+    const refute = P[cur.id][6]?.[uciOf(m)];
+    setPrompt(refute ? (ownKind(cur.id) === 'positional' ? `✗ ${esc(m.san)} is the natural move, but it is weaker. A likely continuation: ${esc(refute)}. Try again.` : `✗ ${esc(m.san)} is the tempting move, and it fails: ${esc(refute)}. Try again.`) : `✗ ${esc(m.san)} isn't it. Try again — or take a hint.`, 'bad');
   }
 }
 function hint() {
@@ -157,7 +162,7 @@ function hint() {
   const u = cur.moves[cur.ply];
   sync([{ orig: u.slice(0, 2), brush: 'blue' }]);
   const lesson = themesOf(cur.id).map(sectionFor).find(Boolean);
-  setPrompt(lesson ? `Hint: look for a <b>${esc(lesson.name.toLowerCase())}</b> — and the highlighted piece.` : 'Hint: the highlighted piece moves.', 'info');
+  setPrompt(isOwn(cur.id) ? 'Hint: the highlighted piece moves.' : lesson ? `Hint: look for a <b>${esc(lesson.name.toLowerCase())}</b> — and the highlighted piece.` : 'Hint: the highlighted piece moves.', 'info');
 }
 async function reveal() {
   if (!cur || cur.done) return;
@@ -178,7 +183,8 @@ function finish(solvedLine) {
   setNote(`<p><b>${ok ? 'Solved!' : cur.altPlayed ? 'Best move' : 'Solution'}:</b> ${esc(sanLine.join(' '))}</p>` +
     (cur.altPlayed ? `<p class="tx-small">Your ${esc(cur.altPlayed)} is also a good move here.</p>` : '') +
     (why ? why.split('\n').map(x => `<p>${esc(x)}</p>`).join('') : lessons[0] ? `<p>${esc(lessons[0].idea)}</p>` : '') +
-    (isPositional(cur.id) ? `<p class="tx-small">Position from a master game in your opening · level ${ratingOf(cur.id)}</p>`
+    (isOwn(cur.id) ? `<p class="tx-small">Built from a real game in this opening line · level ${ratingOf(cur.id)}</p>`
+      : explained(cur.id) ? `<p class="tx-small">Position from a master game in your opening · level ${ratingOf(cur.id)}</p>`
       : `<p class="tx-small">Puzzle rating ${ratingOf(cur.id)} · <a href="https://lichess.org/training/${cur.id}" target="_blank" rel="noopener">open on Lichess</a></p>`));
   if (!cur.keepPrompt) setPrompt(ok ? `✓ Solved in ${(ms / 1000).toFixed(1)}s` : '✗ Missed — it will come back soon', ok ? 'good' : 'bad');
   buzz(ok ? 'done' : 'wrong');
@@ -186,7 +192,8 @@ function finish(solvedLine) {
 }
 function tagChips(id, reveal) {
   if (!reveal) return '';
-  const tags = themesOf(id).filter(t => sectionFor(t) || ['mateIn4', 'mateIn5', 'underPromotion', 'enPassant'].includes(t));
+  const own = isOwn(id);
+  const tags = own ? [...new Set(themesOf(id).slice(2))].filter(sectionFor) : themesOf(id).filter(t => sectionFor(t) || ['mateIn4', 'mateIn5', 'underPromotion', 'enPassant'].includes(t));
   return tags.map(t => `<span class="tx-tag">${sectionFor(t)?.icon || ''} ${esc(sectionFor(t)?.name || tagName(t))}</span>`).join('');
 }
 function setTag(h) { $('#tx-tag').innerHTML = h; }
@@ -223,7 +230,8 @@ function weightedThemes() {
   const base = learned.length >= 3 ? learned : LESSONS.slice(0, 8).map(l => l.id);
   const all = LESSONS.map(l => l.id).filter(t => THEME_IDS[t]?.length);
   // mostly learned themes, some from everything (interleaving needs variety)
-  return t => (base.includes(t) ? 3 : 1) * (1.6 - mastery(t)) * (all.includes(t) ? 1 : 0);
+  const easy = OWN ? { mateIn1: 0.1, hangingPiece: 0.4 } : {};      // with a personal profile loaded, one-movers are mostly skipped
+  return t => (base.includes(t) ? 3 : 1) * (1.6 - mastery(t)) * (all.includes(t) ? 1 : 0) * (easy[t] ?? 1);
 }
 function pickTheme(exclude) {
   const w = weightedThemes();
@@ -253,7 +261,7 @@ function next() {
       s.results.push(r);
       const firstTime = !st.srs[id];
       if (s.kind !== 'woodpecker' || firstTime) { recordTheme(id, r.ok, r.ms, s.opts.section); }
-      if (firstTime && s.kind !== 'woodpecker' && !isPositional(id)) updateRating(id, r.ok);
+      if (firstTime && s.kind !== 'woodpecker' && !explained(id)) updateRating(id, r.ok);
       schedule(id, r.ok);
       st.log.push({ id, ok: r.ok, ms: r.ms, t: Date.now(), k: s.kind }); if (st.log.length > 400) st.log.splice(0, st.log.length - 400);
       // missed: comes back 3 puzzles later in this session (retrieval practice), once
@@ -288,9 +296,9 @@ function mixed() {
   let guard = 0;
   while (ids.length < 20 && guard++ < 200) {
     let id = null, t = null;
-    if (personal.length && Math.random() < 0.35) {
-      // weakest personalised sections first; positional less often than tactics
-      const w = personal.map(x => [x, (1.6 - mastery(x.id)) * (x.kind === 'positional' ? 0.5 : 1) * (1 + Math.min(3, (x.missed || 0) + (x.allowed || 0)) / 3)]);
+    if (personal.length && Math.random() < 0.45) {
+      // the player's own openings first (more where they make more mistakes), then mistake patterns, then master positions
+      const w = personal.map(x => [x, (1.6 - mastery(x.id)) * (x.kind === 'opening' ? 1 + Math.min(4, (x.mistakes || 0) / 6) : x.kind === 'mistake' ? 0.6 : 0.3)]);
       let r = Math.random() * w.reduce((a, b) => a + b[1], 0);
       const sec = (w.find(x => (r -= x[1]) <= 0) || w[0])[0];
       id = pickFromPool(sec.pool, st.rating, avoid); t = sec.id;
@@ -305,23 +313,30 @@ function mixed() {
 function learnTheme(t, sub) {
   const L = SECTIONS[t];
   const seen = seenIds();
-  const all = sub ? L.pool.filter(id => themesOf(id).includes(sub)) : L.pool;
-  // a gentle ramp: from below your rating up to it
-  const pool = all.filter(id => !seen.has(id));
-  const pickNear = r => { let best = null; for (const id of pool) if (!best || Math.abs(ratingOf(id) - r) < Math.abs(ratingOf(best) - r)) best = id; if (best) pool.splice(pool.indexOf(best), 1); return best; };
+  const all = !sub ? L.pool : L.kind === 'opening' ? L.ids[sub] : L.pool.filter(id => themesOf(id).includes(sub));
+  const personal = L.kind === 'opening' || L.kind === 'mistake';
+  let pool = all.filter(id => !seen.has(id));
+  // personal sets are small: when everything has been seen, go round again starting with the ones you got wrong
+  if (!pool.length && personal) pool = [...all].sort((a, b) => (st.srs[a]?.lvl ?? 0) - (st.srs[b]?.lvl ?? 0));
   let ids = [];
-  const n = L.kind === 'positional' ? 6 : 10;
-  for (let k = 0; k < n; k++) { const id = pickNear(st.rating - 350 + k * 45 + (Math.random() - 0.5) * 60); if (id) ids.push(id); }
-  if (L.kind !== 'pattern') ids = ids.sort(() => Math.random() - 0.5);   // openings/middlegame: no fixed order
+  const n = L.kind === 'positional' ? 6 : personal ? 8 : 10;
+  if (personal) {
+    // easier first, but never in a fixed order
+    ids = [...pool].sort((a, b) => ratingOf(a) + Math.random() * 250 - ratingOf(b) - Math.random() * 250).slice(0, n);
+  } else {
+    // a gentle ramp: from below your rating up to it
+    const pickNear = r => { let best = null; for (const id of pool) if (!best || Math.abs(ratingOf(id) - r) < Math.abs(ratingOf(best) - r)) best = id; if (best) pool.splice(pool.indexOf(best), 1); return best; };
+    for (let k = 0; k < n; k++) { const id = pickNear(st.rating - 350 + k * 45 + (Math.random() - 0.5) * 60); if (id) ids.push(id); }
+  }
   if (!ids.length) { toast('You have seen every exercise in this section — they will come back as reviews in mixed training.'); return; }
-  const name = sub ? `${LESSON_BY_ID[sub]?.name || sub} in the ${L.name}` : L.name;
+  const name = !sub ? L.name : L.kind === 'opening' ? `${OWN_KINDS[sub].name} · ${L.name}` : `${LESSON_BY_ID[sub]?.name || sub} in the ${L.name}`;
   const pass = s => s.results.filter(r => r.ok).length >= Math.ceil(s.results.length * 0.6);
   runSession('learn', ids, {
     section: t,
-    showTheme: L.kind === 'pattern' || L.kind === 'middlegame' || !!sub,
-    introFor: () => `<p class="tx-small">${esc(L.icon)} ${L.kind === 'opening' ? 'Opening' : L.kind === 'positional' ? 'Positional theme' : 'Pattern'}: <b>${esc(name)}</b></p>`,
+    showTheme: L.kind === 'pattern',
+    introFor: () => `<p class="tx-small">${esc(L.icon)} ${L.kind === 'opening' ? 'Opening' : L.kind === 'positional' ? 'Positional theme' : L.kind === 'mistake' ? 'Your pattern' : 'Pattern'}: <b>${esc(name)}</b></p>`,
     onEnd: s => { if (pass(s)) { st.learned[t] = Date.now(); save(); } },
-    summary: s => pass(s) ? `<p>✅ <b>${esc(L.name)}</b> is marked as learned. Its puzzles also turn up in mixed training.</p>` : `<p>Try this section again — aim for ${Math.ceil(s.results.length * 0.6)}/${s.results.length}.</p>`,
+    summary: s => pass(s) ? `<p>✅ <b>${esc(L.name)}</b>: passed this round. Missed ones come back in mixed training.</p>` : `<p>Try this set again — aim for ${Math.ceil(s.results.length * 0.6)}/${s.results.length}.</p>`,
     again: () => learnTheme(t, sub),
   });
 }
@@ -430,59 +445,81 @@ function home() {
     return `<button class="tx-pat ${st.learned[l.id] ? 'learned' : ''} ${l.kind}" data-t="${l.id}"><span class="ic">${l.icon}</span><b>${esc(l.name)}</b><small>${r ? `${Math.round(r.ok / r.tries * 100)}% · ${r.tries} solved` : sub}</small><span class="mbar"><i style="width:${m * 100}%"></i></span></button>`;
   };
   const secs = Object.values(SECTIONS);
-  const ops = secs.filter(x => x.kind === 'opening').sort((a, b) => (b.personal?.games || 0) - (a.personal?.games || 0));
-  const mgs = secs.filter(x => x.kind === 'middlegame').sort((a, b) => (b.missed + b.allowed) - (a.missed + a.allowed));
+  const ops = secs.filter(x => x.kind === 'opening');
+  const mps = secs.filter(x => x.kind === 'mistake').sort((a, b) => b.yours - a.yours);
   const poss = secs.filter(x => x.kind === 'positional');
   let personalHtml = '';
-  if (ops.length) personalHtml += `<div class="sec-h"><h2>Your openings</h2><span>Tactics from the openings you play most</span></div><div class="tx-grid wide">${ops.map(o => tile(o, `${o.personal?.games ? o.personal.games + ' games · ' : ''}${o.pool.length} puzzles`)).join('')}</div>`;
-  if (mgs.length) personalHtml += `<div class="sec-h"><h2>Middlegame tactics</h2><span>${PERSONAL ? 'Most-missed in your games first' : 'By pattern'}</span></div><div class="tx-grid">${mgs.map(o => tile(o, (o.missed + o.allowed) ? `${o.missed + o.allowed}× in your games` : `${o.pool.length} puzzles`)).join('')}</div>`;
-  if (poss.length) personalHtml += `<div class="sec-h"><h2>Positional play</h2><span>Quiet moves, explained in depth</span></div><div class="tx-grid">${poss.map(o => tile(o, `${o.pool.length} position${o.pool.length === 1 ? '' : 's'}`)).join('')}</div>`;
+  if (OWN) {
+    const o = OWN.overall;
+    personalHtml += `<div class="tx-report"><h2>From your last ${o.games} rapid games</h2><p>${esc(o.headline)}</p><button class="tx-link" id="report-more">Full breakdown ›</button></div>`;
+    for (const [side, title] of [['white', 'Your openings as White'], ['black', 'What you face as Black']]) {
+      const list = ops.filter(x => x.side === side).sort((a, b) => (b.recent || 0) - (a.recent || 0) || (b.games || 0) - (a.games || 0));
+      if (list.length) personalHtml += `<div class="sec-h"><h2>${title}</h2><span>Built from games in your own lines</span></div><div class="tx-grid wide">${list.map(x => tile(x, `${x.recent ? x.recent + ' recent game' + (x.recent > 1 ? 's' : '') + ' · ' : ''}${x.pool.length} exercises`)).join('')}</div>`;
+    }
+    if (mps.length) personalHtml += `<div class="sec-h"><h2>Your mistake patterns</h2><span>Most frequent in your games first</span></div><div class="tx-grid">${mps.map(x => tile(x, `${x.yours}× in your games · ${x.pool.length}`)).join('')}</div>`;
+  }
+  if (poss.length) personalHtml += `<div class="sec-h"><h2>Positional play: master games</h2><span>Quiet moves, explained in depth</span></div><div class="tx-grid">${poss.map(o => tile(o, `${o.pool.length} position${o.pool.length === 1 ? '' : 's'}`)).join('')}</div>`;
   $('#personal').innerHTML = personalHtml;
   $('#personal').querySelectorAll('.tx-pat').forEach(b => b.onclick = () => lesson(b.dataset.t));
+  if ($('#report-more')) $('#report-more').onclick = report;
   const groups = [...new Set(LESSONS.map(l => l.group))];
   $('#patterns').innerHTML = groups.map(g => `<h3 class="tx-group">${esc(g)}</h3><div class="tx-grid">${LESSONS.filter(l => l.group === g && THEME_IDS[l.id]?.length).map(l => tile(SECTIONS[l.id], `${THEME_IDS[l.id].length} puzzles`)).join('')}</div>`).join('');
   $('#patterns').querySelectorAll('.tx-pat').forEach(b => b.onclick = () => lesson(b.dataset.t));
   show('home');
 }
+const patName = k => OWN_PATTERNS.find(p => p.key === k)?.name || k;
+function patBars(by) {
+  const rows = Object.entries(by || {}).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); const max = Math.max(1, ...rows.map(x => x[1]));
+  return rows.length ? `<div class="tx-bars">${rows.map(([k, n]) => `<div><span>${esc(patName(k))}</span><i><b style="width:${n / max * 100}%"></b></i><em>${n}</em></div>`).join('')}</div>` : '';
+}
+function report() {
+  const o = OWN.overall;
+  openSheet(`Your last ${o.games} rapid games`, `
+    <p>${o.wins} wins, ${o.draws} draws, ${o.losses} losses · rating ${o.ratingFrom} → ${o.ratingTo}</p>
+    ${o.summary.map(x => `<p>${esc(x)}</p>`).join('')}
+    <h3>Mistakes by kind</h3>${patBars(o.byPattern)}
+    ${o.habits?.length ? `<h3>Habits that recur in every opening</h3><ul>${o.habits.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <h3>When they happen</h3><p>${esc(o.when)}</p>
+    <p class="tx-small">Every one of your moves was checked with Stockfish. Only counts and descriptions are stored here: none of your own positions are used as exercises.</p>`);
+}
 function lesson(t) {
   const L = SECTIONS[t]; const r = st.themes[t];
-  const pg = PERSONAL?.analysed;
-  let extra = '';
+  let body = '', go = '', note = '';
   if (L.kind === 'opening') {
-    const p = L.personal;
-    const counts = {};
-    for (const id of L.pool) for (const th of themesOf(id)) if (LESSON_BY_ID[th] && !['endgame'].includes(th)) counts[th] = (counts[th] || 0) + 1;
-    const chips = Object.entries(counts).filter(x => x[1] >= 6).sort((a, b) => b[1] - a[1]).slice(0, 12);
-    extra = `<p class="tx-small">You play this as <b>${esc(L.side)}</b>${p?.games ? ` · ${p.games} of your last ${PERSONAL.openingsFrom} games` : ''}${p?.mistakes ? ` · ${p.mistakes} serious mistakes found in the ${pg.games} games analysed${p.early ? `, ${p.early} of them before move 13` : ''}` : ''}.</p>
-      <h3>Typical patterns</h3>
-      <div class="tx-plist">${L.patterns.map(x => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>
-      <h3>Practise one pattern in this opening</h3>
-      <div class="tx-chips">${chips.map(([th, n]) => `<button class="tx-chip" data-sub="${th}">${LESSON_BY_ID[th].icon} ${esc(LESSON_BY_ID[th].name)} <small>${n}</small></button>`).join('')}</div>`;
-  } else if (L.kind === 'middlegame') {
-    const n = L.missed + L.allowed;
-    extra = (L.note ? `<h3>In the middlegame</h3><p>${esc(L.note)}</p>` : '') +
-      (n ? `<p class="tx-personal">In the ${pg.games} rapid games analysed, this pattern decided ${n} position${n > 1 ? 's' : ''}: you missed it ${L.missed}× and allowed it ${L.allowed}×.</p>` : '');
-  } else if (L.kind === 'positional') {
-    extra = L.paras.map(x => `<p>${esc(x)}</p>`).join('');
+    const rec = L.record ? `${L.record[0]}W ${L.record[1]}D ${L.record[2]}L` : '';
+    body = `<p class="tx-line">${esc(L.line)}</p>
+      <p class="tx-small">You play this as <b>${esc(L.side)}</b>${L.recent ? ` · ${L.recent} rapid game${L.recent > 1 ? 's' : ''} in the last 30 days (${rec})` : ''}${L.games ? ` · ${L.games} games in six months` : ''}.</p>
+      ${L.summary?.length ? `<h3>What goes wrong for you here</h3>${L.summary.map(x => `<p>${esc(x)}</p>`).join('')}${patBars(L.byPattern)}` : ''}
+      ${L.focus?.length ? `<h3>What to look for</h3><ul>${L.focus.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <h3>Practise</h3>
+      <div class="tx-kinds">${Object.entries(OWN_KINDS).filter(([k]) => L.ids[k].length).map(([k, K]) => `<button class="tx-kind" data-sub="${k}"><span class="ic">${K.icon}</span><span><b>${esc(K.name)}</b><small>${esc(K.blurb)}</small></span><em>${L.ids[k].length}</em></button>`).join('')}</div>`;
+    go = `Mixed set of ${Math.min(8, L.pool.length)} from this opening →`;
+    note = 'Every position comes from a real game that followed your own opening moves. Each one has a written explanation after you solve it.';
+  } else if (L.kind === 'mistake') {
+    body = `<p class="tx-idea">${esc(L.idea)}</p>${L.yours ? `<p class="tx-personal">This happened ${L.yours} time${L.yours > 1 ? 's' : ''} in your last ${OWN.overall.games} rapid games.</p>` : ''}
+      <h3>What to look for</h3><ul>${L.look.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    go = `Practise ${Math.min(8, L.pool.length)} from all your openings →`;
+    note = 'Positions come from real games in your opening lines, mixed across openings.';
+  } else {
+    body = `<p class="tx-idea">${esc(L.idea)}</p>${L.kind === 'positional' ? L.paras.map(x => `<p>${esc(x)}</p>`).join('') : ''}
+      <h3>What to look for</h3><ul>${L.look.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const n = L.kind === 'positional' ? Math.min(6, L.pool.length) : 10;
+    go = L.kind === 'positional' ? `Practise ${n} positions →` : `Practise ${n} ${esc(L.name.toLowerCase())} puzzles →`;
+    note = L.kind === 'positional' ? 'There is no winning tactic in these positions. After each one you get a full explanation of why the move is best.' : 'The theme is shown while you learn it. Score 6/10 and it is marked as learned.';
   }
-  const n = L.kind === 'positional' ? Math.min(6, L.pool.length) : 10;
   $('#lesson').innerHTML = `
     <button class="back tx-back" id="lesson-back">← Tactics</button>
     <div class="tx-lesson-card">
       <div class="tx-lesson-ic">${L.icon}</div>
       <h1>${esc(L.name)}</h1>
-      <p class="tx-idea">${esc(L.idea)}</p>
-      ${L.kind === 'positional' ? extra : ''}
-      <h3>What to look for</h3>
-      <ul>${L.look.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      ${L.kind !== 'positional' ? extra : ''}
+      ${body}
       ${r ? `<p class="tx-small">Your record: ${r.ok}/${r.tries} first-try (${Math.round(r.ok / r.tries * 100)}%), avg ${(r.ms / r.tries / 1000).toFixed(1)}s.</p>` : ''}
-      <button class="big-btn" id="lesson-go">${L.kind === 'opening' ? `Practise ${n} mixed puzzles from this opening →` : L.kind === 'positional' ? `Practise ${n} positions →` : `Practise ${n} ${esc(L.name.toLowerCase())} puzzles →`}</button>
-      <p class="small-note">${L.kind === 'opening' ? 'The pattern is hidden, like in a real game. Every puzzle comes from a game in this opening.' : L.kind === 'positional' ? 'There is no winning tactic in these positions. After each one you get a full explanation of why the move is best.' : 'The theme is shown while you learn it. Score 6/10 and it is marked as learned.'}</p>
+      <button class="big-btn" id="lesson-go">${go}</button>
+      <p class="small-note">${note}</p>
     </div>`;
   $('#lesson-back').onclick = home;
   $('#lesson-go').onclick = () => learnTheme(t);
-  $('#lesson').querySelectorAll('.tx-chip').forEach(b => b.onclick = () => learnTheme(t, b.dataset.sub));
+  $('#lesson').querySelectorAll('.tx-kind').forEach(b => b.onclick = () => learnTheme(t, b.dataset.sub));
   show('lesson');
 }
 
@@ -508,4 +545,4 @@ function why() {
 document.querySelectorAll('.tx-mode').forEach(b => b.onclick = () => { buzz('tap'); ({ mixed, woodpecker, spot, why })[b.dataset.go](); });
 $('#play-back').onclick = () => { if (session && session.results.length && !confirm('Leave this session? Your progress so far is saved.')) return; home(); };
 home();
-window.__txCur = () => cur && { id: cur.id, ply: cur.ply, moves: cur.moves, color: cur.color, done: cur.done };  // read-only hook for automated tests
+window.__txCur = () => cur && { id: cur.id, ply: cur.ply, moves: cur.moves, color: cur.color, done: cur.done, wrong: Object.keys(P[cur.id][6] || {})[0] };  // read-only hook for automated tests

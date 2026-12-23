@@ -10,6 +10,13 @@ import { pawnKey, pawnDistance, lineFeatures } from './lib/features.mjs';
 
 const [, , reviewFile, linesFile, minedPrefix, outFile, ...rest] = process.argv;
 const PER = +(rest[rest.indexOf('--per') + 1] || 40) || 40;
+// --have <dir>: exercises that already have a written explanation (why-*.json) are always kept
+const haveDir = rest.includes('--have') ? rest[rest.indexOf('--have') + 1] : null;
+// exercises a writer rejected, or that failed deeper verification (--verified <prefix>), are never picked again
+const have = new Set(), rejected = new Set();
+if (haveDir && fs.existsSync(haveDir)) for (const f of fs.readdirSync(haveDir)) if (f.startsWith('why-')) for (const w of JSON.parse(fs.readFileSync(path.join(haveDir, f), 'utf8'))) (w.keep !== false ? have : rejected).add(w.key);
+const verPrefix = rest.includes('--verified') ? rest[rest.indexOf('--verified') + 1] : null;
+if (verPrefix) for (const f of fs.readdirSync(path.dirname(verPrefix))) if (f.startsWith(path.basename(verPrefix) + '.')) for (const l of fs.readFileSync(path.join(path.dirname(verPrefix), f), 'utf8').split('\n')) if (l) { const v = JSON.parse(l); if (!v.ok) rejected.add(v.key); }
 const review = JSON.parse(fs.readFileSync(reviewFile, 'utf8'));
 const userlines = JSON.parse(fs.readFileSync(linesFile, 'utf8'));
 labelMistakes(review);
@@ -58,6 +65,7 @@ for (const f of fs.readdirSync(dir)) {
   if (!f.startsWith(base + '.') || !f.endsWith('.jsonl')) continue;
   for (const line of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) {
     if (!line) continue; let c; try { c = JSON.parse(line); } catch { continue; }
+    if (rejected.has(c.id + ':' + c.ply)) continue;
     const fk = c.fen.split(' ').slice(0, 2).join(' ');
     if (seenFen.has(fk)) continue; seenFen.add(fk);
     c.feat = lineFeatures(c.fen, c.kind === 'tactic' ? c.line : c.pv); if (c.kind === 'tactic') c.pvFeat = lineFeatures(c.fen, c.pv);
@@ -69,6 +77,7 @@ for (const f of fs.readdirSync(dir)) {
     if (c.kind === 'defend') s += Math.min(c.gameRefute.feat.gainMove ?? 3, 4) * 1.5 + (c.cp >= -30 ? 1.5 : 0);
     if (c.kind === 'positional') s += (c.cp >= -40 ? 2 : 0) + (c.cp - c.second.cp >= 70 ? 1.5 : 0);
     if (c.phase === 'endgame') s -= 2;
+    if (have.has(c.id + ':' + c.ply)) s += 100;
     c.score = Math.round(s * 10) / 10;
     cands.push(c);
   }

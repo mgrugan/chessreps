@@ -1,148 +1,33 @@
-// Lessons for the personalised sections of the tactics trainer: the player's own openings,
-// middlegame patterns and positional play. Original text. Which sections exist and the
-// statistics shown with them come from tactics/personal.json and tactics/extra.json.
+// Lessons for the personalised sections of the tactics trainer.
+// OWN_PATTERNS: the kinds of mistake the exercises in tactics/own.json are built around.
+// POSITIONAL_LESSONS: themes of the master-game positions in tactics/positional.json.
 
-// ---------------------------------------------------------------- openings
-export const OPENING_LESSONS = [
-  { key: 'italian', name: 'Italian Game', icon: '🇮🇹', side: 'both sides',
-    idea: 'Both bishops aim at f7 and f2, the squares only the king defends. Most early tactics in the Italian come from that diagonal, from the pin on the f6/f3 knight, and from the centre breaking open with d4 or ...d5 while a king is still in the middle.',
-    look: ['Is f7 (or f2) attacked twice and defended only by the king?', 'Before playing Ng5 or allowing it: can the knight be chased or the bishop blocked with ...d5?', 'When the e-file opens, is a king or queen still standing on it?', 'A bishop on c4/c5 with no retreat: can pawns trap it with ...Na5, b4, or a4-a5?'],
-    patterns: [
-      ['Bxf7+ and the queen fork', 'The bishop takes on f7 with check and, after ...Kxf7, a queen check on h5, b3 or d5 wins back a loose piece, often the bishop on c5.'],
-      ['Ng5 against f7', 'Knight and bishop both hit f7. If the defender slips, Nxf7 forks queen and rook, or Bxf7+ drags the king out.'],
-      ['The e-file pin', 'After the centre opens, a rook on e1 pins whatever stands in front of the uncastled king. Pile up on the pinned piece.'],
-      ['The centre fork', 'd4 or ...d5 hits a bishop and a knight at once, or e5 kicks the f6 knight when it has no good square.'],
-      ['Bishop pin on g5/g4', 'A pinned knight on f6 or f3 is attacked again with Nd5 or ...Nd4, wrecking the kingside pawns.'],
-    ] },
-  { key: 'scandinavian', name: 'Against the Scandinavian', icon: '🛡️', side: 'White',
-    idea: 'Black brings the queen out on move two. Every developing move of yours that also attacks the queen is a free tempo, and a queen that keeps moving often ends up short of squares. Your tactics come from that lead in development.',
-    look: ['Which developing move attacks the queen right now?', 'Count the queen\'s safe squares before she grabs a pawn on b2, d4 or g2.', 'Can Nb5 hit c7 while the queen has left the defence?', 'Is the bishop on g4 or f5 defended, or does a queen check pick it up?'],
-    patterns: [
-      ['Trapping the queen', 'With the queen on a5 or b4, moves like Bd2, a3, Nb5 and Rb1 take her squares away one by one.'],
-      ['Nb5 and Nxc7+', 'When the queen no longer guards c7, the knight jumps to b5 and forks king and rook on c7.'],
-      ['The loose bishop', 'A bishop developed to g4 or f5 is often undefended. A queen move with check, or Ne5 with tempo, wins it.'],
-      ['Opening the centre with d5', 'Pushing d5 with tempo on a c6 knight opens lines against a king that has not castled.'],
-    ] },
-  { key: 'caro-kann', name: 'Caro-Kann', icon: '🧱', side: 'both sides',
-    idea: 'The Caro-Kann is solid, so the tactics are about the few loose points: Black\'s light-squared bishop outside the pawn chain, the e6 and f7 squares, and the queen sorties to b6 and a5 that leave things undefended.',
-    look: ['Is the bishop on f5 or g6 short of squares? g4, h4-h5 and Nh4 or Nf4 chase it.', 'After ...Qb6, what does the queen attack, and what did she stop defending?', 'Can a knight land on e6 or f7 with a sacrifice while the king is on e8?', 'In the Advance: is d4 really defended as many times as it is attacked?'],
-    patterns: [
-      ['Hunting the bishop', 'Pawns to g4 and h5, or a knight to h4 or f4, chase the bishop until it is trapped or traded on bad terms.'],
-      ['The knight sacrifice on e6 or f7', 'With the king still in the centre, Nxe6 or Nxf7 rips the pawn cover open for the queen and bishops.'],
-      ['...Qb6 and the b2 pawn', 'Taking on b2 costs time; often Nb5, Rb1 or a discovered attack punishes the queen. From Black\'s side, check b2 and d4 are really hanging first.'],
-      ['The smothered trick', 'After ...Nd7 in the main lines, Qe2 sets up Nd6 mate if Black carelessly plays ...Ngf6.'],
-    ] },
-  { key: 'sicilian', name: 'Against the Sicilian', icon: '⚔️', side: 'White',
-    idea: 'Black takes time for pawn moves and queenside play, so White is ahead in development. Your tactics arrive through the open d-file, the knight jumps to d5, b5 and f5, and sacrifices on e6 while Black\'s king is still on e8.',
-    look: ['Can a knight jump to d5 or b5 with a threat on c7 or d6?', 'Is the e6 pawn the only thing holding Black together? Think Bxe6 or Nxe6.', 'Is the queen on d8 or the pawn on d6 overloaded on the open d-file?', 'After e5: does the f6 knight have a safe square?'],
-    patterns: [
-      ['Nd5 the fork square', 'A knight on d5 hits c7, e7 and f6 at once. If ...exd5, the e-file opens against the king.'],
-      ['The sacrifice on e6', 'Bxe6 or Nxe6 followed by a queen check or Nd5 tears open the king before it has castled.'],
-      ['Nb5 and the d6 square', 'Ndb5 attacks d6 and threatens Nd6+ or Nc7+, a fork in many Sicilians with ...e5 or ...e6.'],
-      ['e5 with tempo', 'e4-e5 attacks the f6 knight; if the d-file is open, the pin on the d6 pawn wins material.'],
-    ] },
-  { key: 'petrov-philidor', name: 'Against the Petrov & Philidor', icon: '🐎', side: 'White',
-    idea: 'Black keeps things compact, but the e-file and the f7 square are sensitive. In the Petrov the e-file opens early with both kings on it; in the Philidor Black is cramped and f7 is defended only by the king.',
-    look: ['Is a black piece on the e-file in front of the king? Think Qe2 or Re1.', 'Philidor: are c4 bishop and a knight both aimed at f7?', 'After ...Nxe4: can the knight be pinned or does it run out of squares?', 'Did ...Bg4 leave the bishop loose to a Bxf7+ trick?'],
-    patterns: [
-      ['The e-file pin', 'In the Petrov, a knight or queen on e4/e7 is pinned to the king by Qe2 or Re1 and attacked again.'],
-      ['The copycat trap', 'After 3.Nxe5 Nxe4? 4.Qe2, the knight cannot move away without losing the queen to a discovered check.'],
-      ['Bxf7+ and Ng5+', 'In the Philidor, the bishop sacrifice on f7 followed by Ng5+ and Ne6 wins the queen or the exchange.'],
-      ['Legal-style queen sacrifice', 'If Black pins your f3 knight with ...Bg4, sometimes Nxe5! works: taking the queen allows Bxf7+ and Nd5 mate.'],
-    ] },
-  { key: 'pirc-modern', name: 'Against the Pirc & Modern', icon: '🏹', side: 'White',
-    idea: 'Black gives you the centre and fianchettoes. Your tactics come from the pawn storm and the e5 break: opening the h-file against the g7 bishop\'s king, and hitting the f6 knight with e5 when it has nowhere good to go.',
-    look: ['Can e5 be played with tempo, and what opens behind it?', 'Bh6: can you trade the g7 bishop and weaken the dark squares?', 'Is the h-file about to open with h4-h5?', 'Is Black\'s queen or b7 pawn loose after an early ...c5 or ...b5?'],
-    patterns: [
-      ['The e5 break', 'e4-e5 drives the f6 knight away; often e6 follows as a pawn sacrifice that splits Black\'s position in two.'],
-      ['Bh6 and the h-file', 'Trade the fianchetto bishop, push h4-h5, and the queen and rook arrive on the h-file.'],
-      ['Bxf7+ and the knight check', 'With a bishop on c4, Bxf7+ Kxf7 and Ng5+ followed by Ne6 or Qf3+ wins material if Black is careless.'],
-      ['The long diagonal', 'Black\'s g7 bishop eyes b2 and a1. Check what your c3 knight is shielding before it moves.'],
-    ] },
-  { key: 'queens-pawn', name: 'Black vs 1.d4: Queen\'s Pawn & London', icon: '♛', side: 'Black',
-    idea: 'In London and Colle setups White develops the same way every game. Your chances come from the b2 pawn after the bishop leaves c1, from ...c5 and ...Qb6, and from the e5 break hitting the f4 bishop. Watch for White\'s one big idea: Bxh7+ and the kingside attack.',
-    look: ['After Bf4: is b2 defended? ...Qb6 often wins a pawn or forces a concession.', 'Can ...e5 or ...Nh5 hit the f4 bishop when it has no retreat?', 'Is White lining up Bd3, Ne5 and Qh5 against h7? Count the defenders.', 'After ...c5 and ...cxd4: which recapture leaves something loose?'],
-    patterns: [
-      ['...Qb6 against b2', 'The bishop left c1, so b2 has one defender fewer. ...Qb6 attacks b2 and often d4 as well.'],
-      ['Hitting the f4 bishop', '...Nh5 or ...Bd6 challenges the bishop; ...e5 forks it with the d4 pawn when the centre is set up right.'],
-      ['The Greek gift against you', 'Bxh7+ Kxh7, Ng5+ and Qh5 works when your f6 knight is gone and nothing covers h7. Keep a defender or play ...h6 in time.'],
-      ['The queen check on a5', '...Qa5+ picks up a loose piece on b4, g5 or a4 after an early bishop or knight move.'],
-    ] },
-  { key: 'qgd', name: 'Black vs the Queen\'s Gambit', icon: '👑', side: 'Black',
-    idea: 'The pin on your f6 knight and the pressure on d5 create most of the tactics. Black has well-known tricks that punish greedy play, and White has standard shots against a slow kingside.',
-    look: ['Before White takes on d5 twice: is the knight on f6 really pinned, or can it move with a threat?', 'After ...dxc4: can you hold the pawn with ...b5, and what does a4 or Qf3 hit?', 'Is your c7 or b7 pawn loose once the c8 bishop moves?', 'Can ...Bb4+ or ...Qa5+ win a tempo against a loose piece?'],
-    patterns: [
-      ['The Elephant trap', 'With ...Nbd7 played, White "wins" d5 with Nxd5? and loses a piece to ...Nxd5! Bxd8 Bb4+.'],
-      ['The Cambridge Springs idea', '...Qa5 pins the c3 knight and eyes the loose g5 bishop; ...Ne4 and ...Bb4 pile up.'],
-      ['Qf3 on the long diagonal', 'If you take on c4 and hold the pawn with ...b5, White plays a4 and, once the a- and c-pawns are exchanged, Qf3 hits the rook on a8. Give the pawn back in time.'],
-      ['h7 when the knight is pinned', 'With your f6 knight pinned by Bg5 and White lined up with Bd3 and Qc2, h7 can simply hang. Play ...h6 or ...g6 in time.'],
-    ] },
-  { key: 'four-knights', name: 'Black in the Four Knights & Scotch', icon: '♞', side: 'Black',
-    idea: 'Symmetrical positions where one tempo decides. The fork trick, the centre fork with d4/d5, and pins on the knights at c3 and f6 are the recurring tactics. In the Scotch the d4 knight and the e-file are the targets.',
-    look: ['Can ...Nxe4 be played, winning the piece back with ...d5?', 'Is the c3 knight pinned by ...Bb4, and is e4 then really defended?', 'Scotch: after Nxd4, do ...Qf6 or ...Qh4 hit d4, e4 and f2 together?', 'Is White\'s Nd5 jump a threat to your f6 knight and c7 at once?'],
-    patterns: [
-      ['The fork trick', '...Nxe4! Nxe4 d5 wins the piece back by forking bishop and knight, with a freer game.'],
-      ['The pin on c3', '...Bb4 pins the knight, so e4 loses a defender. Then ...Nxe4 or ...d5 breaks the centre.'],
-      ['...Qh4 in the Scotch', 'The queen hits e4 and eyes f2; with ...Bc5 or ...Bb4+ added, White\'s centre is under real pressure.'],
-      ['Nd5 against the pinned knight', 'From White\'s side: Bg5 and Nd5 pile up on f6. Break the pin early with ...h6 or ...Be7.'],
-    ] },
-  { key: 'ruy-lopez', name: 'Black in the Ruy Lopez', icon: '🏰', side: 'Black',
-    idea: 'White\'s bishop presses on the c6 knight that guards e5. The early tactics are about that pressure, about the a4 bishop running out of squares, and about the e-file once it opens.',
-    look: ['After ...a6 and ...b5: can ...c5-c4 or ...Na5 trap the bishop on b3?', 'Is e5 defended once the c6 knight is pinned or traded?', 'After ...Nxe4 in the Open: is your knight safe on the e-file against Re1?', 'Does Qd5 fork anything after an exchange on e5?'],
-    patterns: [
-      ['Noah\'s Ark trap', 'After d4 exd4 and a careless Qxd4, ...c5 and ...c4 trap the bishop on b3.'],
-      ['The e5 pawn is not always hanging', 'After Bxc6 dxc6 Nxe5, ...Qd4 forks knight and e4 pawn and wins it back.'],
-      ['The e-file pin', 'In the Open Ruy, Re1 pins your e4 knight to the king. Support it with ...d5 at once.'],
-      ['Qd5 double attack', 'From White\'s side: a queen on d5 can hit f7 and a loose piece on e4 or a8 together.'],
-    ] },
-  { key: 'bishops-vienna', name: 'Black vs the Bishop\'s Opening & Vienna', icon: '🎻', side: 'Black',
-    idea: 'White aims at f7 at once and often follows with f4. Meet it with the centre: ...Nf6, ...d5 at the right moment, and the ...Nxe4 trick. Watch Qh5, which hits e5 and f7 together.',
-    look: ['After Bc4 and Nc3: does ...Nxe4 work because of ...d5 next?', 'Is Qh5 or Qf3 a double threat on f7?', 'After f4: can you answer with ...d5 instead of taking?', 'Is the g1-a7 diagonal open for ...Bc5 or ...Qh4+ once f-pawn moves?'],
-    patterns: [
-      ['...Nxe4 and ...d5', 'The fork trick again: give the knight, play ...d5, and win a piece back with a strong centre.'],
-      ['Qh5: the two-way threat', 'Qh5 hits e5 and f7 (mate). Defend both with ...Qe7 or ...Nd6, never ...Nf6??'],
-      ['...d5 against the Vienna Gambit', 'After f4, ...d5! opens the centre while White\'s king is weakened on the e1-h4 diagonal.'],
-      ['...Qh4+ after f4', 'When White\'s f-pawn has gone and g3 is weak, the queen check wins the e4 pawn or forces the king to move.'],
-    ] },
+export const OWN_PATTERNS = [
+  { key: 'quiet', icon: '🤫', name: 'The quiet winning move',
+    idea: 'The strongest move is not a capture or a check. It improves one piece or makes one threat, and the win only shows up two or three moves later. These are the moves that get skipped because nothing on the board is shouting.',
+    look: ['Before you take or check, ask which of their pieces or squares cannot be defended a second time.', 'Look for a move that makes two threats at once, even if neither wins on the spot.', 'If your attack needs one more piece, bringing it in is usually stronger than cashing in early.', 'Check their best reply to your quiet move. If they have no useful move, it works.'] },
+  { key: 'deep', icon: '🔭', name: 'Combinations three moves deep',
+    idea: 'A forcing line where every move has to be exact and the material only falls at the end. The first move is easy to find. Seeing why move three works is the exercise.',
+    look: ['Count the forcing moves for both sides: checks, captures, then threats.', 'Calculate until the position is quiet, not until you have won something.', 'When your line seems to fail, look for an in-between move for either side at each step.', 'Their most stubborn defence is the one to calculate, not the most cooperative.'] },
+  { key: 'sacrifice', icon: '🔥', name: 'Sacrifices that pay off later',
+    idea: 'You give material first and get it back with interest, or mate, a few moves on. You do not need to see everything, but you need to see why the opponent cannot simply take and defend.',
+    look: ['A king with few defenders, or pinned or overloaded defenders, is the signal.', 'After the sacrifice, count attackers and defenders around the target again.', 'Look at declining too: a good sacrifice still works when they do not take.', 'If the follow-up needs a quiet move, make sure they have no counter-threat in that moment.'] },
+  { key: 'defend-deep', icon: '🛡️', name: 'See their idea two moves ahead',
+    idea: 'Only one move holds. The natural move, the one a real player chose in this position, loses to a line that is two or three moves long. The threat is not on the board yet, so you have to find it for them.',
+    look: ['Ask what their last move changed: which line opened, which piece now looks at your king or queen.', 'Give them two moves in a row in your head. If that wins something, deal with it now.', 'Before your intended move, check every forcing reply to it, not just the obvious one.', 'The safe move is often modest: a king step, a defended square, a piece brought back.'] },
+  { key: 'defend-now', icon: '🧯', name: 'Check what is loose before you move',
+    idea: 'One move holds and the natural move drops material at once: a piece left undefended, a defender moved away, a capture that cannot be recaptured. These are fast-move mistakes, and the cure is a five-second check.',
+    look: ['List your undefended pieces before every move. Anything loose is a tactic waiting to happen.', 'If the piece you want to move is defending something, find out what.', 'After a capture, count the whole exchange on that square, not just the first recapture.', 'A pinned piece is not a defender.'] },
+  { key: 'positional', icon: '🧭', name: 'No tactic: find the plan',
+    idea: 'Nothing wins by force. One calm move is clearly better than the natural-looking one because it fixes what the position needs: a bad piece, a pawn break, the opponent\'s only active idea.',
+    look: ['Find your worst piece and ask where it wants to be.', 'Ask what your opponent would play with a free move, and whether you should stop it.', 'Which pawn break opens the position for your pieces, and is it ready?', 'Trades: keep the pieces that do work, offer the ones that do not.'] },
 ];
+export const OWN_KINDS = {
+  tactic: { name: 'Find the win', icon: '🎯', blurb: 'There is a win, but it takes several exact moves or starts with a quiet one.' },
+  defend: { name: 'Hold the position', icon: '🛡️', blurb: 'One move holds. The move a real player chose here loses.' },
+  positional: { name: 'Best move', icon: '🧭', blurb: 'No tactic. One calm move is clearly best.' },
+};
 
-// ---------------------------------------------------------------- middlegame
-// Extra lessons for middlegame themes that are not in the base curriculum.
-export const MIDDLEGAME_EXTRA = {
-  queensideAttack: { id: 'queensideAttack', name: 'Queenside attack', icon: '🌊',
-    idea: 'When kings castle on opposite sides, or the queenside is where you have more space, open files there with pawn advances and bring the heavy pieces in.',
-    look: ['Pawn breaks with a- and b-pawns that open a file toward the king.', 'A knight or bishop sacrifice on b5, a6 or c6 that strips the pawn cover.', 'The long diagonal toward b2 or b7.'] },
-  attackingF2F7: { id: 'attackingF2F7', name: 'Attacking f2 / f7', icon: '🎯',
-    idea: 'f2 and f7 are defended only by the king before castling, and by rook and king after. Two attackers there usually win something.',
-    look: ['Queen and bishop, or knight and bishop, aimed at the square together.', 'A sacrifice on f7 that pulls the king out to a fork or a mating net.', 'After castling: is the f-pawn pinned to the king by a bishop on the diagonal?'] },
-};
-// How each pattern tends to show up in middlegames.
-export const MIDDLEGAME_NOTES = {
-  sacrifice: 'Middlegame sacrifices are rarely about counting material. Ask what the piece is worth compared with the king\'s pawn cover, an open file, or the defender it removes. Then check every reply, not just the capture.',
-  fork: 'With all the pieces still on, forks are prepared: a check or capture first drags a piece onto the forking square, or removes the piece that guards it.',
-  pin: 'Middlegame pins win when you add attackers faster than the opponent adds defenders. A pawn attacking a pinned piece is the cheapest attacker of all.',
-  skewer: 'Look along open files and diagonals after exchanges. A queen in front of a rook, or a king in front of a queen, is a skewer waiting for a line piece.',
-  discoveredAttack: 'The piece in front can go anywhere with a threat, even onto an attacked square, because the opponent must deal with the piece behind it first.',
-  hangingPiece: 'Loose pieces drop off. In your own games this is usually about the move after an exchange: recount attackers and defenders every time the position changes.',
-  trappedPiece: 'Advanced bishops and queens that have taken a pawn are the usual victims. Count their escape squares before asking how to attack them.',
-  capturingDefender: 'Find the one piece that holds the position together and trade it off, even at a small cost. What it was guarding then falls.',
-  deflection: 'An overloaded defender has two jobs. Make it do one of them with a capture or check, and take what it leaves behind.',
-  attraction: 'Decoys usually target the king or queen: a sacrifice it must take, onto the square where a fork, pin or discovered check is waiting.',
-  intermezzo: 'Before any automatic recapture, look for a check or a bigger threat. Your recent games show the same lesson from the other side: expect the in-between move when you start an exchange.',
-  clearance: 'When your own piece is in the way of a strong move, move it with a threat so the opponent has no time to react.',
-  interference: 'Drop a piece between two defenders that protect each other along a line. One of them is suddenly alone.',
-  quietMove: 'When the checks and captures do not work, look for the calm move that makes a threat they cannot meet, or that takes away the last defensive resource.',
-  defensiveMove: 'First name the threat. The best defences also do something: defend with a developing move, a counter-threat or a trade of the attacking piece.',
-  kingsideAttack: 'An attack needs more attackers than defenders near the king, and an open line to bring them in. Sacrifices on h7, g7 and f7 create that line.',
-  exposedKing: 'Keep the initiative with checks and threats while more pieces join. One quiet move is often needed to cut off the escape route.',
-  doubleCheck: 'Double checks appear when a piece stands between your line piece and the enemy king. The king must move, so the checking piece can land anywhere.',
-  xRayAttack: 'Count attackers through your own pieces. A rook behind a queen, or a bishop behind a queen, adds to an exchange on the square in front.',
-  backRankMate: 'In the middlegame the back rank is usually guarded once. Remove, deflect or overload that one guard.',
-  mateIn2: 'Look for the forcing first move: a check or a sacrifice that leaves only one legal reply.',
-  mateIn3: 'Keep every move forcing. If the opponent ever has a free move, the mate is probably not there.',
-  queensideAttack: 'Play where you have more space and more pieces. Open one file, then double on it.',
-  attackingF2F7: 'After castling these squares are still tender when the rook leaves f1/f8 or the f-pawn is pinned on the diagonal.',
-};
 
 // ---------------------------------------------------------------- positional play
 // `paras` is shown in full on the lesson page: these ideas need more explanation than a tactic.
