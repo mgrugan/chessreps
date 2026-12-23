@@ -148,6 +148,12 @@ node tools/verify-exercises.mjs selected.json verified --shard 0/4 --depth 18
 node tools/build-own.mjs review.json userlines-full.json selected.json verified texts/
 ```
 
+```bash
+node tools/check-own.mjs
+```
+
+The last command replays every move of every exercise and fails if any is illegal. To top up thin openings after more mining, run `select-exercises.mjs` again with `--have texts/ --verified verified`: exercises that already have an explanation are kept, and ones rejected at review or verification are never picked again.
+
 The sections themselves (which openings, which side) are defined in `tools/lib/sections.mjs`.
 
 **Positional play: master games** is a separate, smaller set: quiet positions from master games in the same openings, each with an in-depth explanation (`tools/mine-positional.mjs`, `tools/build-positional.mjs`, `tactics/positional.json`).
